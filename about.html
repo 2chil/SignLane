@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>About — SignLane</title>
+<meta name="description" content="About SignLane: a free, private, in-browser PDF form filler, signer and permanent redaction tool built on open-source pdf-lib and pdf.js." />
+<link rel="canonical" href="https://2chil.github.io/SignLane/about.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#070b16" />
+<meta property="og:site_name" content="SignLane" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="About SignLane" />
+<meta property="og:description" content="Why we built a PDF filler, signer and redactor that never uploads your documents." />
+<meta property="og:url" content="https://2chil.github.io/SignLane/about.html" />
+<meta property="og:image" content="https://2chil.github.io/SignLane/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="SignLane home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06101c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5 17.5 10.5"/><path d="M12 20h8"/></svg></span><span>Sign<em>Lane</em></span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html#how">How it works</a><a href="index.html#why">Why SignLane</a><a href="index.html#pro">Pro</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Open a PDF</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="container-narrow">
+    <h1>About SignLane</h1>
+    <p class="doc-lead">A calm, private lane for the paperwork that lands on your desk.</p>
+
+    <h2>Why it exists</h2>
+    <p>Signing a rental application, a tax form or a school consent form should not require an Adobe account, a cloud upload, a daily limit or a subscription. Yet most “free” PDF tools either push your document to a server, cap you at two tasks a day, or keep signed documents for years. SignLane takes the opposite approach: the entire tool is a static page that runs in your browser. Your file is opened, edited and saved on your device — nothing is uploaded, nothing is stored, and there is no account.</p>
+
+    <h2>What it does</h2>
+    <ul>
+      <li><strong>AcroForm auto-detection</strong> — text fields, checkboxes, radio groups, dropdowns and signature fields are found automatically and become editable directly on the page.</li>
+      <li><strong>Free placement tools</strong> — add text, check marks and today’s date anywhere on any page, including flat or scanned PDFs.</li>
+      <li><strong>Signatures</strong> — draw with mouse, touch or stylus, type in a handwriting font, or generate initials automatically; then move and resize them freely.</li>
+      <li><strong>True permanent redaction</strong> — redacted pages are rebuilt as high-resolution images in a new document, so the original text can no longer be copied, searched or extracted.</li>
+      <li><strong>Quality options</strong> — pages without redactions keep vector text and fonts; form flattening is optional; redaction raster quality is selectable (150 / 200 / 300 DPI).</li>
+      <li><strong>Five-language interface</strong> — English, Korean, Japanese, Spanish and German.</li>
+    </ul>
+
+    <h2>How it is built</h2>
+    <p>SignLane is a single static site. There is no backend, no database and no analytics script. Editing uses <a href="https://pdf-lib.js.org/" rel="noopener">pdf-lib</a> (MIT), rendering and rasterization use <a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a> (Apache-2.0), font embedding uses <a href="https://github.com/foliojs/fontkit" rel="noopener">fontkit</a> (MIT), and the bundled handwriting fonts (Great Vibes, Nanum Pen Script, NanumGothic) are licensed under the SIL Open Font License 1.1. All libraries and fonts are served from this site — the tool makes no third-party requests. See <a href="THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a>.</p>
+
+    <h2>Honest limits</h2>
+    <ul>
+      <li>Password-protected or encrypted PDFs must be unlocked before editing.</li>
+      <li>Very large files are limited by your device’s memory, not by a server quota.</li>
+      <li>Simple electronic signatures are not certificate-based digital signatures and carry no audit trail.</li>
+      <li>Redacted pages become images, so their text is no longer selectable — that is the point, but keep an unredacted copy if you need one.</li>
+    </ul>
+
+    <p style="margin-top:28px;"><a class="btn-primary" href="index.html#tool">Try SignLane</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div><strong>SignLane</strong> · 100% in your browser. No uploads, no accounts, no tracking.</div>
+    <div class="footer-links"><a href="index.html#tool">Open a PDF</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a></div>
+  </div>
+</footer>
+<script>
+  var nt = document.getElementById('navToggle'), sn = document.getElementById('siteNav');
+  if (nt) nt.addEventListener('click', function () { var o = sn.classList.toggle('open'); nt.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+</script>
+</body>
+</html>

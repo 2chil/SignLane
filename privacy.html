@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy Policy — SignLane</title>
+<meta name="description" content="SignLane privacy policy: your PDFs are processed locally in your browser and never uploaded. No accounts, no cookies, no analytics, no tracking." />
+<link rel="canonical" href="https://2chil.github.io/SignLane/privacy.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#070b16" />
+<meta property="og:site_name" content="SignLane" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="SignLane Privacy Policy" />
+<meta property="og:description" content="Your PDFs never leave your device. No accounts, no cookies, no analytics." />
+<meta property="og:url" content="https://2chil.github.io/SignLane/privacy.html" />
+<meta property="og:image" content="https://2chil.github.io/SignLane/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="SignLane home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06101c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5 17.5 10.5"/><path d="M12 20h8"/></svg></span><span>Sign<em>Lane</em></span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html#how">How it works</a><a href="index.html#why">Why SignLane</a><a href="index.html#pro">Pro</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Open a PDF</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="container-narrow">
+    <h1>Privacy Policy</h1>
+    <p class="doc-lead">Last updated: 21 December 2026</p>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <strong>Short version:</strong> SignLane processes your PDF entirely inside your browser. Your documents, their names and their contents are never sent to us or to anyone else. We run no accounts, no cookies, no analytics and no advertising scripts.
+    </div>
+
+    <h2>1. Your documents</h2>
+    <p>When you choose or drop a PDF, the file is read directly into your browser’s memory. Filling fields, adding text, check marks, dates and signatures, redaction rasterization and the final download all happen on your device using JavaScript and Canvas. No part of your document — including its name, metadata or content — is transmitted to a server. There is no upload endpoint.</p>
+
+    <h2>2. Network requests</h2>
+    <p>This site is hosted on GitHub Pages. Opening the page loads its static files (HTML, CSS, JavaScript, open-source libraries and fonts) from the same site. No third-party CDN, font service, analytics service or advertising network is contacted. The only other request the tool may make is to fetch the built-in sample PDF when you click “Try a sample form”.</p>
+
+    <h2>3. Local storage</h2>
+    <p>SignLane does not use cookies and stores nothing by default. The only optional storage is for saved signatures: if you tick “Remember this signature on this device”, the signature image is kept in your browser’s <code>localStorage</code> (key <code>signlane_signatures</code>) so you can reuse it later. It never leaves your device. You can remove a saved signature in the signature dialog, or clear your browser’s site data at any time. If advertising or analytics are added in the future, this policy will be updated and consent will be requested where required.</p>
+
+    <h2>4. Exporting files</h2>
+    <p>The finished PDF is generated in your browser and saved directly to your device through your browser’s normal download mechanism. No copy is kept by us — there is nowhere for us to keep one.</p>
+
+    <h2>5. PDFs with redactions</h2>
+    <p>When you export with redactions, pages containing a redaction are rebuilt as high-resolution images in a new PDF that does not include the original text stream, fonts, links or annotations of those pages. Pages without redactions keep their vector content, and form fields are flattened into the page by default (this can be turned off unless a redaction is present).</p>
+
+    <h2>6. Hosting</h2>
+    <p>The static site is served by GitHub Pages (GitHub, Inc.). Like any web host, GitHub may record standard technical request logs (such as IP address, browser type and the requested page) when you load the page. Those logs concern the page request itself and never contain your document. See GitHub’s privacy statement for details.</p>
+
+    <h2>7. Children</h2>
+    <p>SignLane is a general-purpose document utility and is not directed to children under 13.</p>
+
+    <h2>8. Changes</h2>
+    <p>If this policy changes, the “Last updated” date above will change. Material changes will be described on this page.</p>
+
+    <h2>9. Contact</h2>
+    <p>This is an independent project. Questions or feedback can be sent through the project’s <a href="https://github.com/2chil/SignLane/issues" rel="noopener">GitHub repository</a>.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div><strong>SignLane</strong> · 100% in your browser. No uploads, no accounts, no tracking.</div>
+    <div class="footer-links"><a href="index.html#tool">Open a PDF</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a></div>
+  </div>
+</footer>
+<script>
+  var nt = document.getElementById('navToggle'), sn = document.getElementById('siteNav');
+  if (nt) nt.addEventListener('click', function () { var o = sn.classList.toggle('open'); nt.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+</script>
+</body>
+</html>

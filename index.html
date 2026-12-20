@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SignLane — Fill, Sign &amp; Permanently Redact PDFs, 100% in Your Browser (No Upload)</title>
+<meta name="description" content="Fill out PDF forms, add text, checkmarks, dates and signatures, and permanently redact sensitive text in your browser. AcroForm auto-detection, drawn/typed signatures, true rasterized redaction. No upload, no sign-up, no daily limit. Free &amp; unlimited." />
+<link rel="canonical" href="https://2chil.github.io/SignLane/" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#070b16" />
+<meta property="og:site_name" content="SignLane" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="SignLane — Fill, Sign &amp; Permanently Redact PDFs in Your Browser" />
+<meta property="og:description" content="Fill PDF forms, sign by drawing or typing, and truly erase sensitive details. 100% on-device, no upload, no sign-up, no daily limit." />
+<meta property="og:url" content="https://2chil.github.io/SignLane/" />
+<meta property="og:image" content="https://2chil.github.io/SignLane/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="SignLane — Fill, Sign &amp; Permanently Redact PDFs in Your Browser" />
+<meta name="twitter:description" content="Fill PDF forms, sign by drawing or typing, and truly erase sensitive details. 100% on-device, no upload, no sign-up, no daily limit." />
+<meta name="twitter:image" content="https://2chil.github.io/SignLane/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "SignLane",
+      "url": "https://2chil.github.io/SignLane/",
+      "description": "Free in-browser PDF form filler, signer and permanent redaction tool — nothing is uploaded."
+    },
+    {
+      "@type": "WebApplication",
+      "name": "SignLane — Fill, Sign & Permanently Redact PDFs",
+      "url": "https://2chil.github.io/SignLane/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Modern browser with JavaScript modules and Canvas (Chrome, Edge, Firefox, Safari)",
+      "offers": [
+        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
+        { "@type": "Offer", "name": "SignLane Pro — Lifetime License (planned)", "price": "9", "priceCurrency": "USD" }
+      ],
+      "featureList": [
+        "100% in-browser PDF filling, signing and redaction with pdf-lib and pdf.js — no file upload",
+        "AcroForm auto-detection: text fields, checkboxes, radio groups and dropdowns",
+        "Add free text, checkmarks and date stamps anywhere on flat PDFs",
+        "Draw or type signatures and generate initials with handwriting fonts",
+        "True permanent redaction: redacted pages are rasterized into a new document so original text cannot be copied or searched",
+        "Optional form flattening, vector quality preserved on non-redacted pages",
+        "Five-language interface (English, Korean, Japanese, Spanish, German)",
+        "Unlimited free use, no sign-up, no watermark"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is SignLane really free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Filling, signing and redacting PDFs is free and unlimited, with no sign-up and no watermark. Everything runs on your own device, so there is no server cost per document." }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my PDFs uploaded to a server?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Your PDF is read, rendered, edited and exported entirely inside your browser tab. The site only loads its own static files — there is no upload endpoint and no network request contains your file." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the redaction really permanent?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Instead of drawing a black box over the page, SignLane rasterizes every redacted page at high DPI (default 200 DPI) and builds a new PDF containing only that image for the page. The original text stream, fonts and annotations on that page are not copied into the output, so the secret cannot be copied, searched or extracted." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is AcroForm and can SignLane fill my form?",
+          "acceptedAnswer": { "@type": "Answer", "text": "AcroForm is the standard PDF form format used by W-9s, rental applications, HR and school forms. SignLane detects text fields, checkboxes, radio groups, dropdowns and signature fields automatically and lets you fill them directly on the page. Flat or scanned PDFs get free text, checkmarks, dates and signatures placed anywhere." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do signatures keep vector quality?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Text, checkmarks and dates are added as vector/text content, and signatures are embedded as sharp high-resolution images. Pages without redactions keep their original vector text and fonts; only redacted pages are converted to a high-resolution raster image." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does SignLane produce a legally binding e-signature?",
+          "acceptedAnswer": { "@type": "Answer", "text": "SignLane applies a simple electronic signature (drawn, typed or initials) that fits most everyday paperwork, similar to printing, signing and scanning. It is not a certificate-based digital signature and provides no audit trail. For contracts that require certificate-based signatures or identity verification, use a qualified e-signature service." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is SignLane Pro?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Pro is a planned one-time $9 lifetime upgrade for heavier workflows: batch processing of multiple PDFs with a ZIP download, certificate-based digital signatures (.p12/.pfx, processed locally), ready-made form templates and 300 DPI batch redaction. It is not on sale yet — the free tool stays free and unlimited." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="visually-hidden" href="#tool">Skip to the PDF tool</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="SignLane home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#06101c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5 17.5 10.5"/><path d="M12 20h8"/></svg>
+      </span>
+      <span>Sign<em>Lane</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="#how" data-i18n="nav_how">How it works</a>
+      <a href="#why" data-i18n="nav_why">Why SignLane</a>
+      <a href="#pro" data-i18n="nav_pro">Pro</a>
+      <a href="faq.html" data-i18n="nav_faq">FAQ</a>
+      <a href="about.html" data-i18n="nav_about">About</a>
+      <a href="privacy.html" data-i18n="nav_privacy">Privacy</a>
+      <a href="#tool" class="nav-cta" data-i18n="nav_open">Open a PDF</a>
+    </nav>
+    <div class="header-tools">
+      <select class="lang-select" id="langSelect" data-i18n-aria="lang_label" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ko">한국어</option>
+        <option value="ja">日本語</option>
+        <option value="es">Español</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow"><span class="dot"></span><span data-i18n="hero_eyebrow">100% On-Device PDF Filling &amp; Signing · Nothing is uploaded</span></span>
+      <h1 data-i18n-html="hero_h1">Fill, sign &amp; <span class="grad">permanently redact</span> PDFs</h1>
+      <p class="lead" data-i18n="hero_lead">Complete fillable forms, add text, checkmarks, dates and signatures, and truly erase sensitive details — all inside your browser tab. No upload, no sign-up, no daily limit.</p>
+      <div class="trust-row" aria-label="Highlights">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_no_upload">No Uploads</span></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_on_device">100% On-Device</span></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_unlimited">Free &amp; Unlimited</span></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_redaction">True Redaction</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" id="tool">
+    <div class="container">
+      <div class="tool-shell" id="toolShell">
+        <!-- Dropzone -->
+        <div class="dropzone" id="dropzone">
+          <div class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+          </div>
+          <h2 data-i18n="drop_title">Drop your PDF here</h2>
+          <p data-i18n="drop_sub">or choose a file from your device — it never leaves your browser.</p>
+          <div class="drop-actions">
+            <button type="button" class="btn-primary" id="chooseFileBtn" data-i18n="drop_choose">Choose PDF</button>
+            <button type="button" class="btn-secondary" id="sampleBtn" data-i18n="drop_sample">Try a sample form</button>
+          </div>
+          <p class="drop-note"><span data-i18n="drop_note">100% processed on your device · No upload · No account</span><br /><span data-i18n="drop_limit">Up to 100 MB. Encrypted PDFs must be unlocked first.</span></p>
+          <p class="error-msg" id="loadError" role="alert" hidden></p>
+          <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden />
+        </div>
+
+        <!-- Workspace -->
+        <div class="workspace" id="workspace" hidden>
+          <div class="ws-toolbar">
+            <div class="ws-file">
+              <span id="fileName"></span>
+              <span id="fileMeta"></span>
+            </div>
+            <div class="tool-buttons" role="toolbar" aria-label="PDF tools">
+              <button type="button" class="tool-btn" id="toolText" aria-pressed="false" data-i18n-title="hint_text" title="Add text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>
+                <span data-i18n="tool_text">Text</span>
+              </button>
+              <button type="button" class="tool-btn" id="toolCheck" aria-pressed="false" data-i18n-title="hint_check" title="Add checkmark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="tool_check">Check</span>
+              </button>
+              <button type="button" class="tool-btn" id="toolDate" aria-pressed="false" data-i18n-title="hint_date" title="Stamp today's date">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+                <span data-i18n="tool_date">Date</span>
+              </button>
+              <button type="button" class="tool-btn" id="toolSignature" aria-pressed="false" data-i18n-title="sig_title_signature" title="Add signature">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19c3-1 4-9 7-9s2 8 5 8 3-6 6-6"/><path d="M3 21h18"/></svg>
+                <span data-i18n="tool_signature">Signature</span>
+              </button>
+              <button type="button" class="tool-btn" id="toolInitials" aria-pressed="false" data-i18n-title="sig_title_initials" title="Add initials">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 10 6l4 12M7.5 14h5"/><path d="M16 6h1l2 6 2-6h1"/></svg>
+                <span data-i18n="tool_initials">Initials</span>
+              </button>
+              <button type="button" class="tool-btn danger-tool" id="toolRedact" aria-pressed="false" data-i18n-title="hint_redact" title="Permanent redaction">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="7" y="9" width="10" height="6" fill="currentColor" stroke="none"/></svg>
+                <span data-i18n="tool_redact">Redact</span>
+              </button>
+              <button type="button" class="tool-btn" id="undoBtn" disabled data-i18n-title="tool_undo" title="Undo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+                <span data-i18n="tool_undo">Undo</span>
+              </button>
+            </div>
+            <div class="ws-actions">
+              <label class="toggle-label" title="Flatten form fields">
+                <input type="checkbox" id="flattenToggle" checked />
+                <span data-i18n="ws_flatten">Flatten form fields</span>
+              </label>
+              <label class="dpi-label">
+                <span data-i18n="ws_dpi">Raster</span>
+                <select id="dpiSelect">
+                  <option value="150">150 DPI</option>
+                  <option value="200" selected>200 DPI</option>
+                  <option value="300">300 DPI</option>
+                </select>
+              </label>
+              <button type="button" class="btn-primary" id="downloadBtn" data-i18n="download">Download PDF</button>
+              <button type="button" class="btn-ghost" id="closeBtn" data-i18n-title="close_file" title="Close file">✕</button>
+            </div>
+          </div>
+
+          <div class="hint-bar" id="hintBar" hidden>
+            <span id="hintText"></span>
+            <span class="hint-actions"><button type="button" class="btn-ghost" id="hintCancel" data-i18n="hint_cancel">Cancel</button></span>
+          </div>
+
+          <div class="ws-body">
+            <div class="pages-viewport" id="pagesViewport">
+              <div class="pages" id="pages"></div>
+            </div>
+
+            <aside class="side-panel" id="sidePanel">
+              <section class="panel-block" id="propsPanel" hidden>
+                <div class="props-head">
+                  <h3 data-i18n="prop_selected">Selected</h3>
+                  <button type="button" class="btn-danger-sm" id="propDelete" data-i18n="prop_delete">Delete</button>
+                </div>
+                <div class="props-grid">
+                  <label class="full" id="propTextRow"><span data-i18n="prop_content">Content</span><input type="text" id="propText" /></label>
+                  <label id="propSizeRow"><span data-i18n="prop_size">Size (pt)</span><input type="number" id="propSize" min="5" max="140" step="0.5" /></label>
+                  <label id="propColorRow"><span data-i18n="prop_color">Color</span>
+                    <select id="propColor">
+                      <option value="black" data-i18n="color_black">Black</option>
+                      <option value="blue" data-i18n="color_blue">Blue</option>
+                      <option value="red" data-i18n="color_red">Red</option>
+                    </select>
+                  </label>
+                  <label class="full" id="propWidthRow"><span><span data-i18n="prop_width">Width (pt)</span> · <span id="propWidthVal"></span></span><input type="range" id="propWidth" min="24" max="600" /></label>
+                </div>
+                <p class="small" id="propNote" style="margin: 8px 0 0;"></p>
+              </section>
+
+              <section class="panel-block">
+                <h3><span id="panelFieldsTitle" data-i18n="panel_fields">Form fields</span> <span class="count" id="fieldsCount"></span></h3>
+                <div id="fieldsList"></div>
+              </section>
+
+              <section class="panel-block">
+                <h3><span id="panelAnnTitle" data-i18n="panel_annotations">Annotations</span> <span class="count" id="annCount"></span></h3>
+                <div id="annList"></div>
+              </section>
+
+              <section class="panel-block">
+                <h3><span id="panelExportTitle" data-i18n="panel_export">Redaction &amp; export</span></h3>
+                <p class="small" id="panelExportNote" data-i18n="ws_export_note">Redacted pages are flattened to a high-resolution image on export, so the original text cannot be copied or searched.</p>
+                <p class="small" id="dpiNote" data-i18n="ws_dpi_note">DPI used to rasterize redacted pages.</p>
+                <p class="small" id="flattenNote" data-i18n="ws_flatten_forced" hidden>Form fields are always flattened when a redaction is applied.</p>
+              </section>
+            </aside>
+          </div>
+
+          <div class="export-result" id="exportResult" role="status" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="container">
+      <div class="kicker" data-i18n="how_kicker">How it works</div>
+      <h2 data-i18n="how_title">Filled, signed and redacted in three steps</h2>
+      <p class="section-lead" data-i18n="how_lead">No account, no upload, no watermark. Your file is opened, edited and saved entirely inside this browser tab.</p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="num">1</span>
+          <h3 data-i18n="how1_t">Open your PDF</h3>
+          <p data-i18n="how1_d">Drop a file or pick it from your device. It is parsed right here — never sent to a server.</p>
+        </div>
+        <div class="card">
+          <span class="num">2</span>
+          <h3 data-i18n="how2_t">Fill &amp; sign</h3>
+          <p data-i18n="how2_d">Type into auto-detected AcroForm fields, place text, checks and dates, then draw or type a signature or initials and drop it anywhere.</p>
+        </div>
+        <div class="card">
+          <span class="num">3</span>
+          <h3 data-i18n="how3_t">Redact &amp; download</h3>
+          <p data-i18n="how3_d">Mark sensitive areas for permanent redaction. Those pages are rebuilt as high-resolution images so the original text cannot be copied or searched. Download instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="why">
+    <div class="container">
+      <div class="kicker" data-i18n="why_kicker">Why SignLane</div>
+      <h2 data-i18n="why_title">The private alternative to Adobe, Smallpdf &amp; iLovePDF</h2>
+      <p class="section-lead" data-i18n="why_lead">No sign-in wall, no daily cap, no server upload, no 5-year storage of your signed documents.</p>
+      <div class="grid-4">
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div>
+          <h3 data-i18n="why1_t">AcroForm auto-detection</h3>
+          <p data-i18n="why1_d">Text fields, checkboxes, radio groups and dropdowns are detected automatically and become editable right on the page. Flat PDFs get free text, checks and date stamps anywhere.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19c3-1 4-9 7-9s2 8 5 8 3-6 6-6"/><path d="M3 21h18"/></svg></div>
+          <h3 data-i18n="why2_t">Draw, type or initials</h3>
+          <p data-i18n="why2_d">Draw a signature with mouse, touch or stylus, or type one in a handwriting style. Generate initials automatically and resize them to fit any line.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="7" y="9" width="10" height="6" fill="currentColor" stroke="none"/></svg></div>
+          <h3 data-i18n="why3_t">Real permanent redaction</h3>
+          <p data-i18n="why3_d">Not a black box laid on top. Redacted pages are rasterized at high DPI into a brand-new document — the original text stream is gone, so nothing can be copied, searched or extracted.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3 data-i18n="why4_t">100% local &amp; unlimited</h3>
+          <p data-i18n="why4_d">Zero uploads, no sign-up, no watermark, no limits. Pages without redactions keep their vector text and sharpness, and form flattening is optional.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pro">
+    <div class="container">
+      <div class="kicker" data-i18n="pro_kicker">Pro</div>
+      <h2><span data-i18n="pro_title">SignLane Pro</span> <span class="badge-soon" data-i18n="pro_badge">Planned</span></h2>
+      <p class="section-lead" data-i18n="pro_lead">A one-time $9 upgrade for heavier paperwork — coming later. The free tool stays free and unlimited.</p>
+      <div class="pro-box">
+        <div>
+          <ul>
+            <li data-i18n="pro1">Batch mode for multiple PDFs with a ZIP download</li>
+            <li data-i18n="pro2">Certificate-based digital signatures (.p12 / .pfx, processed locally)</li>
+            <li data-i18n="pro3">Ready-made form templates (W-9, rental agreements and more)</li>
+            <li data-i18n="pro4">Large-file handling and 300 DPI batch redaction</li>
+          </ul>
+          <p class="small" style="margin-top: 14px;" data-i18n="pro_note">Pro is not on sale yet. There is no payment link on this page.</p>
+        </div>
+        <div style="text-align:center;">
+          <div class="price-tag">$9</div>
+          <p class="small">planned · one-time</p>
+          <a class="btn-secondary" href="faq.html" style="display:inline-block; margin-top:10px;" data-i18n="faq_cta">Read the FAQ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <strong>SignLane</strong> · <span data-i18n="footer_tagline">100% in your browser. No uploads, no accounts, no tracking.</span>
+    </div>
+    <div class="footer-links">
+      <a href="#tool" data-i18n="nav_open">Open a PDF</a>
+      <a href="faq.html" data-i18n="footer_faq">FAQ</a>
+      <a href="about.html" data-i18n="footer_about">About</a>
+      <a href="privacy.html" data-i18n="footer_privacy">Privacy</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Signature modal -->
+<div class="modal-backdrop" id="sigModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sigTitle">
+    <div class="modal-head">
+      <h3 id="sigTitle">Create signature</h3>
+      <button type="button" class="icon-btn" id="sigClose" data-i18n-aria="sig_close" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="sig-tabs">
+      <button type="button" id="sigTabDraw" class="active">Draw</button>
+      <button type="button" id="sigTabType">Type</button>
+    </div>
+    <div class="sig-pane" id="sigPaneDraw">
+      <canvas id="sigPad" aria-label="Signature drawing pad"></canvas>
+      <p class="small" id="sigDrawHint" style="margin:0;"></p>
+      <div class="sig-row">
+        <span></span>
+        <button type="button" class="btn-ghost" id="sigClear">Clear</button>
+      </div>
+    </div>
+    <div class="sig-pane" id="sigPaneType" hidden>
+      <label class="sig-field"><span data-sig-label="name">Your name</span><input type="text" id="sigNameInput" autocomplete="off" placeholder="Jane Doe" /></label>
+      <label class="sig-field" id="sigInitialsRow" hidden><span data-sig-label="initials">Initials</span><input type="text" id="sigInitialsInput" autocomplete="off" placeholder="JD" /></label>
+      <label class="sig-field"><span data-sig-label="style">Style</span>
+        <select id="sigFontSelect">
+          <option value="greatvibes">Elegant cursive</option>
+          <option value="nanumpen">Handwritten pen (Korean OK)</option>
+        </select>
+      </label>
+      <canvas id="sigTypePreview" aria-label="Signature preview"></canvas>
+    </div>
+    <p class="error-msg" id="sigDrawError" role="alert" hidden></p>
+    <label class="remember-line"><input type="checkbox" id="sigRemember" /><span data-sig-remember-label>Remember this signature on this device</span></label>
+    <div class="saved-sigs" id="sigSavedWrap" hidden>
+      <h4 data-sig-saved-label>Saved on this device</h4>
+      <div class="saved-sig-list" id="sigSavedList"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-ghost" id="sigCancel">Cancel</button>
+      <button type="button" class="btn-primary" id="sigUse">Use signature</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/vendor/pdf-lib.min.js"></script>
+<script src="assets/vendor/fontkit.umd.min.js"></script>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
