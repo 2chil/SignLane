@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://2chil.github.io/SignLane/sitemap.xml
+Sitemap: https://signlane.runlocaltools.com/sitemap.xml

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Live E2E test for SignLane on GitHub Pages.
 
-Runs the real UI against https://2chil.github.io/SignLane/ in headless Chromium:
+Runs the real UI against https://signlane.runlocaltools.com/ in headless Chromium:
   * static pages/assets return HTTP 200 and carry the expected metadata
   * "Try a sample form" loads the live AcroForm sample, fields are filled
     (incl. Korean text), free text + date + check are placed, a typed cursive
@@ -10,7 +10,7 @@ Runs the real UI against https://2chil.github.io/SignLane/ in headless Chromium:
     page has no extractable text at all, black pixels in the redaction area,
     200 DPI full-page raster, form fields flattened
   * flat PDF flow: drawn signature + auto initials + Korean text + redaction
-  * network audit: only GET requests to 2chil.github.io, no bodies, no uploads
+  * network audit: only GET requests to signlane.runlocaltools.com, no bodies, no uploads
   * zero page errors / console errors / failed requests; no cookies or storage
   * Korean UI via ?lang=ko
 
@@ -36,7 +36,7 @@ import fitz  # PyMuPDF
 import pypdf
 from playwright.async_api import async_playwright
 
-BASE = "https://2chil.github.io/SignLane/"
+BASE = "https://signlane.runlocaltools.com/"
 SITE = pathlib.Path(__file__).resolve().parent.parent
 FIX = SITE / "tests" / "fixtures"
 SHOTS = SITE.parent / "screenshots"
@@ -49,7 +49,7 @@ NOW = datetime.now(BASE_TZ)
 EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 TODAY_EN = f"{EN_MONTHS[NOW.month - 1]} {NOW.day}, {NOW.year}"
 
-ALLOWED_HOSTS = {"2chil.github.io"}
+ALLOWED_HOSTS = {"signlane.runlocaltools.com"}
 results = []
 
 
@@ -97,7 +97,7 @@ def audit_network(bucket, label):
                 leaked.append(r["url"])
     check(f"live {label}: every request is GET (0 uploads)", methods == ["GET"], str(methods))
     check(f"live {label}: no request carried a body", not bodies, str(bodies[:3]))
-    check(f"live {label}: only 2chil.github.io contacted", set(hosts) <= ALLOWED_HOSTS, str(hosts))
+    check(f"live {label}: only signlane.runlocaltools.com contacted", set(hosts) <= ALLOWED_HOSTS, str(hosts))
     check(f"live {label}: no uploaded file name in request URLs", not leaked, str(leaked[:3]))
     check(f"live {label}: zero page errors", not bucket["page_errors"], str(bucket["page_errors"][:2]))
     check(f"live {label}: zero console errors", not bucket["console_errors"], str(bucket["console_errors"][:2]))
@@ -207,15 +207,15 @@ async def main():
         check(f"live GET /{path} → 200", code == 200 and len(body) > 0, f"status={code} bytes={len(body)}")
 
     idx = fetch("index.html")[1].decode("utf-8", "ignore")
-    check("live HTML: canonical URL", 'rel="canonical" href="https://2chil.github.io/SignLane/"' in idx)
-    check("live HTML: OG image points to live", "https://2chil.github.io/SignLane/assets/og-image.png" in idx)
+    check("live HTML: canonical URL", 'rel="canonical" href="https://signlane.runlocaltools.com/"' in idx)
+    check("live HTML: OG image points to live", "https://signlane.runlocaltools.com/assets/og-image.png" in idx)
     check("live HTML: WebApplication + FAQPage JSON-LD", '"@type": "WebApplication"' in idx and '"@type": "FAQPage"' in idx)
     check("live HTML: no analytics/ad scripts", not re.search(r"googletagmanager|gtag\(|adsbygoogle|pagead|plausible|umami", idx))
     check("live HTML: no external CDN links", not re.search(r'(src|href)="https?://(?!2chil\.github\.io|github\.com)', idx))
     root = ET.fromstring(fetch("sitemap.xml")[1].decode("utf-8"))
     locs = [el.text for el in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    check("live sitemap has 4 live URLs", len(locs) == 4 and all(u.startswith("https://2chil.github.io/SignLane/") for u in locs), str(locs))
-    check("live robots.txt points to sitemap", "https://2chil.github.io/SignLane/sitemap.xml" in fetch("robots.txt")[1].decode("utf-8"))
+    check("live sitemap has 4 live URLs", len(locs) == 4 and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs), str(locs))
+    check("live robots.txt points to sitemap", "https://signlane.runlocaltools.com/sitemap.xml" in fetch("robots.txt")[1].decode("utf-8"))
     faq = fetch("faq.html")[1].decode("utf-8", "ignore")
     check("live FAQ explains permanent redaction", "permanent redaction" in faq or "permanently" in faq.lower())
     about = fetch("about.html")[1].decode("utf-8", "ignore")
@@ -411,8 +411,8 @@ async def main():
         print("\n[live: network & privacy audit]", flush=True)
         reqs = bucket["requests"]
         hosts = sorted(set(urlparse(r["url"]).hostname or "" for r in reqs))
-        check("live: only 2chil.github.io was contacted (no CDN, no third party)", set(hosts) <= ALLOWED_HOSTS, str(hosts))
-        check("live: app assets came from 2chil.github.io", any("/assets/app.js" in r["url"] for r in reqs))
+        check("live: only signlane.runlocaltools.com was contacted (no CDN, no third party)", set(hosts) <= ALLOWED_HOSTS, str(hosts))
+        check("live: app assets came from signlane.runlocaltools.com", any("/assets/app.js" in r["url"] for r in reqs))
         check("live: sample PDF fetched from live site via GET", any("/assets/samples/sample-form.pdf" in r["url"] and r["method"] == "GET" for r in reqs))
         audit_network(bucket, "main flow")
         cookies = await ctx.cookies()

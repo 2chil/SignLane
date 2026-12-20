@@ -267,7 +267,7 @@ async def main():
             check(f"GET {path} → 200", code == 200, f"status={code}")
 
         index_html = (ROOT / "index.html").read_text(encoding="utf-8")
-        check("index has canonical URL", 'rel="canonical" href="https://2chil.github.io/SignLane/"' in index_html)
+        check("index has canonical URL", 'rel="canonical" href="https://signlane.runlocaltools.com/"' in index_html)
         check("index has OG image", 'og:image' in index_html and "og-image.png" in index_html)
         check("index has WebApplication JSON-LD", '"@type": "WebApplication"' in index_html)
         check("index has FAQPage JSON-LD", '"@type": "FAQPage"' in index_html)
@@ -275,9 +275,9 @@ async def main():
         check("index loads no external CDN", not re.search(r'(src|href)="https?://(?!2chil\.github\.io|github\.com)', index_html))
         root_xml = ET.fromstring((ROOT / "sitemap.xml").read_text(encoding="utf-8"))
         locs = [el.text for el in root_xml.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-        check("sitemap lists 4 live URLs", len(locs) == 4 and all(u.startswith("https://2chil.github.io/SignLane/") for u in locs), str(locs))
+        check("sitemap lists 4 live URLs", len(locs) == 4 and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs), str(locs))
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
-        check("robots.txt points to sitemap", "https://2chil.github.io/SignLane/sitemap.xml" in robots)
+        check("robots.txt points to sitemap", "https://signlane.runlocaltools.com/sitemap.xml" in robots)
         check("third-party licenses page exists", (ROOT / "THIRD_PARTY_LICENSES.md").exists())
 
         # ================= Desktop context =================

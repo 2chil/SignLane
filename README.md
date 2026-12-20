@@ -2,7 +2,7 @@
 
 **Fill, sign & permanently redact PDFs — 100% in your browser.** No upload, no sign-up, no daily limit.
 
-Live: https://2chil.github.io/SignLane/
+Live: https://signlane.runlocaltools.com/
 
 ## What it does
 
