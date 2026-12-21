@@ -261,7 +261,7 @@ async def main():
         html = fetch(t)[1].decode("utf-8", "ignore")
         url = f"https://signlane.runlocaltools.com/{t}"
         ok = (f'rel="canonical" href="{url}"' in html and f'hreflang="en" href="{url}"' in html and f'property="og:url" content="{url}"' in html
-              and "G-2BGCGD3G3T" in html and 'assets/consent.js' in html and f'href="{LONGTAIL_CTA[t]}"' in html)
+              and "G-2BGCGD3G3T" in html and 'assets/consent.js' in html and "<title>" in html and "</title>" in html and f'href="{LONGTAIL_CTA[t]}"' in html)
         check(f"live pSEO {t}: canonical/hreflang/og/GA/consent/CTA", ok)
         m = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', html, re.S)
         types = [g.get("@type") for g in json.loads(m.group(1)).get("@graph", [])] if m else []

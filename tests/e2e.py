@@ -330,7 +330,7 @@ async def main():
             url = f"https://signlane.runlocaltools.com/{t}"
             ok = (f'rel="canonical" href="{url}"' in html and f'hreflang="en" href="{url}"' in html and f'hreflang="x-default" href="{url}"' in html
                   and f'property="og:url" content="{url}"' in html and 'assets/consent.js' in html and "G-2BGCGD3G3T" in html
-                  and f'href="{LONGTAIL_CTA[t]}"' in html and "<h1>" in html)
+                  and "<title>" in html and "</title>" in html and f'href="{LONGTAIL_CTA[t]}"' in html and "<h1>" in html)
             check(f"pSEO {t}: canonical/hreflang/og/GA/consent/CTA present", ok)
             m = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', html, re.S)
             types = []
