@@ -281,7 +281,7 @@ async def main():
     base = f"http://127.0.0.1:{port}"
     errors_before = len(results)
     async with async_playwright() as p:
-        browser = await p.chromium.launch()
+        browser = await p.chromium.launch(args=["--disable-dev-shm-usage"])
 
         # ================= Static files & HTML metadata =================
         print("\n[static: HTTP status]", flush=True)

@@ -270,7 +270,7 @@ async def main():
     check("live Privacy says documents never leave the browser", "never" in privacy and "browser" in privacy)
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch()
+        browser = await p.chromium.launch(args=["--disable-dev-shm-usage"])
         ctx = await browser.new_context(viewport={"width": 1440, "height": 1300}, timezone_id="Asia/Seoul", locale="en-US")
         await stub_ga(ctx)
         page = await ctx.new_page()
@@ -479,7 +479,9 @@ async def main():
         print("\n[live: network & privacy audit]", flush=True)
         reqs = bucket["requests"]
         hosts = sorted(set(urlparse(r["url"]).hostname or "" for r in reqs))
-        check("live: only signlane.runlocaltools.com was contacted (no CDN, no third party)", set(hosts) <= ALLOWED_HOSTS, str(hosts))
+        doc_hosts = sorted(h for h in hosts if not is_ga_host(h))
+        check("live: only signlane.runlocaltools.com contacted for documents (GA tag stubbed locally)", set(doc_hosts) <= ALLOWED_HOSTS, str(hosts))
+        check("live: the only third-party host requested is Google Analytics (gtag.js)", all(is_ga_host(h) for h in hosts if h not in ALLOWED_HOSTS), str(hosts))
         check("live: app assets came from signlane.runlocaltools.com", any("/assets/app.js" in r["url"] for r in reqs))
         check("live: sample PDF fetched from live site via GET", any("/assets/samples/sample-form.pdf" in r["url"] and r["method"] == "GET" for r in reqs))
         audit_network(bucket, "main flow")
