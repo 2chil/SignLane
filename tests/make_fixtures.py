@@ -11,11 +11,15 @@ Outputs (in site/tests/fixtures/ and site/assets/samples/):
 
 No real personal data is used; every value is synthetic.
 """
+import io
 import pathlib
+import random
 import shutil
 
+from PIL import Image, ImageDraw
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import LETTER
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -255,16 +259,86 @@ def make_rotated_pdf(path: pathlib.Path):
     tmp.unlink()
 
 
+def make_pages5_pdf(path: pathlib.Path):
+    """Five-page flat PDF used to test Split / Extract ranges and thumbnails."""
+    c = canvas.Canvas(str(path), pagesize=LETTER)
+    c.setTitle("Five Page Split Sample")
+    c.setAuthor("SignLane test fixture")
+    for n in range(1, 6):
+        c.setFillColor(HexColor("#111827"))
+        c.setFont("Helvetica-Bold", 22)
+        c.drawString(72, H - 96, f"EXTRACT PAGE {n} OF 5")
+        c.setFont("Helvetica", 12)
+        c.drawString(72, H - 130, f"Unique marker for split testing: PAGE-TOKEN-{n}")
+        c.drawString(72, H - 154, f"This is page {n} of the five-page split fixture.")
+        c.setFont("Helvetica", 9)
+        c.setFillColor(HexColor("#6b7280"))
+        c.drawString(72, H - 740, f"Page {n} of 5 · Synthetic split fixture")
+        c.showPage()
+    c.save()
+
+
+def _heavy_page_image(seed: int, width: int = 2400, height: int = 3200) -> Image.Image:
+    img = Image.new("RGB", (width, height), "white")
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(seed)
+    # Soft gradient bands so the image compresses well as JPEG when downsampled.
+    for y in range(0, height, 16):
+        r = 30 + int(190 * y / height)
+        g = 90 + int(110 * y / height)
+        b = 200 - int(150 * y / height)
+        d.rectangle([0, y, width, y + 16], fill=(r, g, b))
+    # Colorful blocks and "photo-like" structure.
+    for _ in range(160):
+        x0 = rnd.randrange(0, width - 120)
+        y0 = rnd.randrange(0, height - 120)
+        ww = rnd.randrange(60, 420)
+        hh = rnd.randrange(60, 360)
+        color = (rnd.randrange(20, 240), rnd.randrange(20, 240), rnd.randrange(20, 240))
+        d.rounded_rectangle([x0, y0, min(width, x0 + ww), min(height, y0 + hh)], radius=24, fill=color)
+    # Fine deterministic speckle to mimic texture without being pure noise.
+    for _ in range(12000):
+        x = rnd.randrange(0, width)
+        y = rnd.randrange(0, height)
+        c = rnd.randrange(0, 255)
+        d.point((x, y), fill=(c, c, c))
+    return img
+
+
+def make_heavy_pdf(path: pathlib.Path):
+    """Two-page image-heavy PDF that shrinks a lot when rasterized/compressed."""
+    c = canvas.Canvas(str(path), pagesize=LETTER)
+    c.setTitle("Heavy Image PDF for Compression")
+    c.setAuthor("SignLane test fixture")
+    for n in range(1, 3):
+        img = _heavy_page_image(1000 + n)
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=96)
+        buf.seek(0)
+        c.drawImage(ImageReader(buf), 0, 0, width=W, height=H)
+        c.setFillColor(HexColor("#ffffff"))
+        c.setFont("Helvetica-Bold", 20)
+        c.drawString(36, H - 48, f"HEAVY IMAGE PAGE {n}")
+        c.showPage()
+    c.save()
+
+
 def main():
     form = FIX / "sample-form.pdf"
     plain = FIX / "sample-plain.pdf"
     rotated = FIX / "sample-rotated.pdf"
+    pages5 = FIX / "sample-pages5.pdf"
+    heavy = FIX / "sample-heavy.pdf"
     make_form_pdf(form)
     make_plain_pdf(plain)
     make_rotated_pdf(rotated)
+    make_pages5_pdf(pages5)
+    make_heavy_pdf(heavy)
     for p in (form, plain, rotated):
         shutil.copy2(p, SAMPLES / p.name)
         print(f"wrote {p} ({p.stat().st_size} bytes) and {SAMPLES / p.name}")
+    for p in (pages5, heavy):
+        print(f"wrote {p} ({p.stat().st_size} bytes)")
     print("SECRET_RECT_PT:", SECRET_RECT_PT)
     print("PLAIN_SECRET_RECT_PT:", PLAIN_SECRET_RECT_PT)
 

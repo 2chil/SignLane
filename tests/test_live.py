@@ -27,6 +27,7 @@ import re
 import sys
 import urllib.request
 import warnings
+import zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from urllib.parse import urlparse
@@ -54,7 +55,11 @@ ALLOWED_HOSTS = {"signlane.runlocaltools.com"}
 GA_SUFFIXES = ("google-analytics.com", "analytics.google.com", "googletagmanager.com")
 GUMROAD_VERIFY_URL = "https://api.gumroad.com/v2/licenses/verify"
 GUMROAD_PRODUCT_URL = "https://2chil.gumroad.com/l/signlane-pro"
-LONGT_TAIL = ["sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html", "free-pdf-signer-no-upload.html"]
+LONGT_TAIL = ["sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html", "free-pdf-signer-no-upload.html",
+              "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]
+LONGTAIL_CTA = {t: "index.html#tool" for t in LONGT_TAIL[:5]}
+LONGTAIL_CTA.update({"merge-pdf.html": "index.html?mode=merge#tool", "split-pdf.html": "index.html?mode=split#tool", "compress-pdf.html": "index.html?mode=compress#tool"})
+HTML_PAGES = ["index.html", "faq.html", "about.html", "privacy.html", "404.html", *LONGT_TAIL]
 results = []
 
 
@@ -229,7 +234,7 @@ async def main():
                  "assets/vendor/fonts/NanumGothic-Regular.ttf",
                  "assets/samples/sample-form.pdf", "assets/samples/sample-plain.pdf", "assets/samples/sample-rotated.pdf",
                  "assets/consent.js", "sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html",
-                 "free-pdf-signer-no-upload.html"]:
+                 "free-pdf-signer-no-upload.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]:
         try:
             code, body = fetch(path)
         except Exception as e:  # noqa
@@ -245,25 +250,35 @@ async def main():
           and 'assets/consent.js' in idx and idx.count("googletagmanager.com/gtag/js?id=G-2BGCGD3G3T") == 1)
     check("live HTML: no ad/other third-party scripts", not re.search(r"adsbygoogle|pagead|plausible|umami", idx))
     check("live HTML: no external CDN other than the GA tag",
-          not re.search(r'(src|href)="https?://(?!signlane\.runlocaltools\.com|2chil\.github\.io|github\.com|2chil\.gumroad\.com|www\.googletagmanager\.com)', idx))
+          not re.search(r'(src|href)="https?://(?!signlane\.runlocaltools\.com|(?:[a-z0-9-]+\.)?runlocaltools\.com|2chil\.github\.io|github\.com|2chil\.gumroad\.com|www\.googletagmanager\.com)', idx))
     root = ET.fromstring(fetch("sitemap.xml")[1].decode("utf-8"))
     locs = [el.text for el in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    check("live sitemap has 9 live URLs incl. 5 long-tail pages", len(locs) == 9 and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs)
+    lastmods = [el.text for el in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}lastmod")]
+    check("live sitemap has 12 URLs incl. 8 long-tail pages with lastmod 2026-12-22", len(locs) == 12 and len(lastmods) == 12
+          and all(d == "2026-12-22" for d in lastmods) and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs)
           and all(f"https://signlane.runlocaltools.com/{t}" in locs for t in LONGT_TAIL), str(locs))
     for t in LONGT_TAIL:
         html = fetch(t)[1].decode("utf-8", "ignore")
         url = f"https://signlane.runlocaltools.com/{t}"
         ok = (f'rel="canonical" href="{url}"' in html and f'hreflang="en" href="{url}"' in html and f'property="og:url" content="{url}"' in html
-              and "G-2BGCGD3G3T" in html and 'assets/consent.js' in html and 'href="index.html#tool"' in html)
+              and "G-2BGCGD3G3T" in html and 'assets/consent.js' in html and f'href="{LONGTAIL_CTA[t]}"' in html)
         check(f"live pSEO {t}: canonical/hreflang/og/GA/consent/CTA", ok)
         m = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', html, re.S)
         types = [g.get("@type") for g in json.loads(m.group(1)).get("@graph", [])] if m else []
         check(f"live pSEO {t}: JSON-LD BreadcrumbList + FAQPage", "BreadcrumbList" in types and "FAQPage" in types, str(types))
+        if t in ("merge-pdf.html", "split-pdf.html", "compress-pdf.html"):
+            check(f"live pSEO {t}: HowTo + WebPage JSON-LD and tool-mode CTA", "HowTo" in types and "WebPage" in types and f'href="{LONGTAIL_CTA[t]}"' in html, str(types))
+    ECOSYSTEM_LINKS = ["https://runlocaltools.com/", "https://snipbg.runlocaltools.com/", "https://textorbit.runlocaltools.com/",
+                       "https://saveimageas.runlocaltools.com/", "https://gridtosheet.runlocaltools.com/"]
+    for name in HTML_PAGES:
+        fh = fetch(name)[1].decode("utf-8", "ignore")
+        check(f"live footer {name}: RunLocalTools hub + 4 sister tool links", all(link in fh for link in ECOSYSTEM_LINKS))
     priv = fetch("privacy.html")[1].decode("utf-8", "ignore")
     check("live privacy has #cookies + GA4 + Gumroad + storage keys", 'id="cookies"' in priv and "G-2BGCGD3G3T" in priv and "Gumroad" in priv and "signlane_consent" in priv)
     check("live robots.txt points to sitemap", "https://signlane.runlocaltools.com/sitemap.xml" in fetch("robots.txt")[1].decode("utf-8"))
     faq = fetch("faq.html")[1].decode("utf-8", "ignore")
     check("live FAQ explains permanent redaction", "permanent redaction" in faq or "permanently" in faq.lower())
+    check("live FAQ links to all 8 long-tail guides", all(f'href="{t}"' in faq for t in LONGT_TAIL))
     about = fetch("about.html")[1].decode("utf-8", "ignore")
     check("live About names pdf-lib and pdf.js", "pdf-lib" in about and "pdf.js" in about)
     privacy = fetch("privacy.html")[1].decode("utf-8", "ignore")
@@ -287,6 +302,8 @@ async def main():
         check("live: 4 trust chips", await page.locator(".trust-row .chip").count() == 4)
         check("live: app.js module loaded (window.__signlane)", await page.evaluate("!!window.__signlane"))
         check("live: dropzone visible", await page.locator("#dropzone").is_visible())
+        check("live: 4 PDF mode tabs present and Fill & Sign is default",
+              await page.locator(".pdf-mode-tab").count() == 4 and await page.locator("#panelSign").is_visible() and not await page.locator("#panelMerge").is_visible())
         check("live: consent banner visible on first visit + footer Cookie settings injected",
               await page.locator("#cookie-banner").is_visible() and await page.locator(".site-footer [data-cookie-settings]").count() == 1)
         dl = await page.evaluate("window.dataLayer.map(a => Array.from(a))")
@@ -532,6 +549,116 @@ async def main():
         audit_network(bucket_pro, "pro flow")
         await page_pro.close()
         await ctx.unroute(GUMROAD_VERIFY_URL)
+
+        # ================= Live PDF power tools: Merge / Split / Compress =================
+        print("\n[live: long-tail CTA pages + Merge / Split / Compress real PDFs]", flush=True)
+        ctx_t = await browser.new_context(viewport={"width": 1440, "height": 1300}, timezone_id="Asia/Seoul", locale="en-US")
+        await stub_ga(ctx_t)
+        page_t = await ctx_t.new_page()
+        bucket_t = new_bucket()
+        await attach_audit(page_t, bucket_t)
+
+        for hname, mode, cta in [("merge-pdf.html", "merge", "index.html?mode=merge#tool"),
+                                 ("split-pdf.html", "split", "index.html?mode=split#tool"),
+                                 ("compress-pdf.html", "compress", "index.html?mode=compress#tool")]:
+            await page_t.goto(BASE + hname, wait_until="load")
+            await page_t.wait_for_timeout(180)
+            href = await page_t.locator(".guide-cta .btn-primary").get_attribute("href")
+            check(f"live pSEO {hname}: primary CTA targets its tool tab", href == cta, str(href))
+            await page_t.locator(".guide-cta .btn-primary").click()
+            await page_t.wait_for_function("m => window.__signlane && window.__signlane.S.toolMode === m", arg=mode, timeout=30000)
+            check(f"live pSEO {hname}: CTA opens SignLane {mode} tab", f"mode={mode}" in page_t.url and await page_t.locator(f"#panel{mode.capitalize()}").is_visible())
+
+        # ---- Merge PDF on live ----
+        await page_t.goto(BASE + "index.html?mode=merge#tool", wait_until="load")
+        await page_t.wait_for_function("() => !!window.__signlane", timeout=30000)
+        await page_t.set_input_files("#mergeInput", [str(FIX / "sample-form.pdf"), str(FIX / "sample-plain.pdf")])
+        await page_t.wait_for_function("() => window.__signlane.mergeState.items.length === 2", timeout=30000)
+        await page_t.locator("#mergeList .merge-item").nth(1).locator('[data-merge-act="up"]').click()
+        await page_t.wait_for_timeout(120)
+        check("live merge: reordered queue is plain then form", await page_t.evaluate("window.__signlane.mergeState.items.map(i => i.name)") == ["sample-plain.pdf", "sample-form.pdf"])
+        out_live_merge = OUT / "live-merged.pdf"
+        mfn = await wait_download(page_t, out_live_merge, lambda: page_t.click("#mergeDownload"))
+        await page_t.wait_for_function("() => !window.__signlane.mergeState.busy && document.getElementById('mergeStatus').classList.contains('is-success')", timeout=60000)
+        d = fitz.open(str(out_live_merge))
+        mt = [norm(d[i].get_text()) for i in range(len(d))]
+        check("live merged PDF: 4 pages in order (plain → form)", mfn == "sample-plain-merged.pdf" and len(d) == 4
+              and "SERVICE AGREEMENT" in mt[0] and "CONFIDENTIAL ADDENDUM" in mt[1] and "RENTAL APPLICATION FORM" in mt[2] and "APPLICANT STATEMENT" in mt[3], str([x[:26] for x in mt]))
+        check("live merged PDF: producer is SignLane", "SignLane" in (d.metadata.get("producer") or ""), str(d.metadata))
+        d.close()
+        mev = await page_t.evaluate("window.dataLayer.filter(a => a[0] === 'event' && a[1] === 'pdf_merged').map(a => a[2] || {})")
+        check("live merge: GA4 pdf_merged event sent (files=2, pages=4)", bool(mev) and mev[-1].get("files") == 2 and mev[-1].get("pages") == 4, str(mev[-1] if mev else None))
+
+        # ---- Split / Extract PDF on live ----
+        await page_t.goto(BASE + "index.html?mode=split#tool", wait_until="load")
+        await page_t.wait_for_function("() => !!window.__signlane", timeout=30000)
+        await page_t.set_input_files("#splitInput", str(FIX / "sample-pages5.pdf"))
+        await page_t.wait_for_function("() => window.__signlane.splitState.pages.length === 5", timeout=30000)
+        await page_t.wait_for_function("() => document.getElementById('splitGrid').dataset.rendered === '1'", timeout=30000)
+        await page_t.fill("#splitRange", "1-3, 5")
+        await page_t.wait_for_timeout(150)
+        check("live split: range 1-3, 5 selects 4 pages and 4 thumbnails",
+              await page_t.evaluate("[...window.__signlane.splitState.selected]") == [0, 1, 2, 4]
+              and await page_t.locator("#splitGrid .split-thumb.is-selected").count() == 4)
+        out_live_extract = OUT / "live-split-extracted.pdf"
+        efn = await wait_download(page_t, out_live_extract, lambda: page_t.click("#splitExtractBtn"))
+        await page_t.wait_for_function("() => !window.__signlane.splitState.busy", timeout=60000)
+        d = fitz.open(str(out_live_extract))
+        et = [norm(d[i].get_text()) for i in range(len(d))]
+        check("live split extract: 4 pages = 1,2,3,5 (page 4 omitted)", efn == "sample-pages5-extracted.pdf" and len(d) == 4
+              and all(f"PAGE-TOKEN-{n}" in et[i] for i, n in enumerate([1, 2, 3, 5])) and all("PAGE-TOKEN-4" not in x for x in et), str([x[:26] for x in et]))
+        d.close()
+        await page_t.click("#splitSelectNone")
+        await page_t.locator("#splitGrid .split-thumb").nth(1).click()
+        await page_t.locator("#splitGrid .split-thumb").nth(3).click()
+        await page_t.wait_for_timeout(120)
+        check("live split: thumbnail clicks sync range to 2, 4", await page_t.input_value("#splitRange") == "2, 4")
+        out_live_zip = OUT / "live-split-pages.zip"
+        zfn = await wait_download(page_t, out_live_zip, lambda: page_t.click("#splitEachBtn"))
+        await page_t.wait_for_function("() => !window.__signlane.splitState.busy", timeout=60000)
+        zf = zipfile.ZipFile(out_live_zip)
+        znames = sorted(zf.namelist())
+        zdir = OUT / "live-split-zip"
+        zdir.mkdir(exist_ok=True)
+        for nm in znames:
+            (zdir / nm).write_bytes(zf.read(nm))
+        zf.close()
+        zp1 = fitz.open(str(zdir / "sample-pages5-page-2.pdf"))
+        zp2 = fitz.open(str(zdir / "sample-pages5-page-4.pdf"))
+        check("live split each: ZIP holds one 1-page PDF per selected page", zfn == "sample-pages5-split.zip"
+              and znames == ["sample-pages5-page-2.pdf", "sample-pages5-page-4.pdf"]
+              and len(zp1) == 1 and "PAGE-TOKEN-2" in zp1[0].get_text() and len(zp2) == 1 and "PAGE-TOKEN-4" in zp2[0].get_text(), str(znames))
+        zp1.close(); zp2.close()
+        sev = await page_t.evaluate("window.dataLayer.filter(a => a[0] === 'event' && a[1] === 'pdf_split').map(a => a[2] || {})")
+        check("live split: GA4 pdf_split events sent for extract + separate",
+              any(e.get("mode") == "extract" and e.get("pages") == 4 for e in sev) and any(e.get("mode") == "separate" and e.get("files") == 2 for e in sev), str(sev[-2:]))
+
+        # ---- Compress PDF on live ----
+        await page_t.goto(BASE + "index.html?mode=compress#tool", wait_until="load")
+        await page_t.wait_for_function("() => !!window.__signlane", timeout=30000)
+        await page_t.set_input_files("#compressInput", str(FIX / "sample-heavy.pdf"))
+        await page_t.wait_for_function("() => window.__signlane.compressState.pages === 2", timeout=30000)
+        heavy_orig = (FIX / "sample-heavy.pdf").stat().st_size
+        out_live_comp = OUT / "live-compressed.pdf"
+        cfn = await wait_download(page_t, out_live_comp, lambda: page_t.click("#compressRun"))
+        await page_t.wait_for_function("() => !window.__signlane.compressState.busy && document.getElementById('compressStatus').classList.contains('is-success')", timeout=90000)
+        c_out_size = out_live_comp.stat().st_size
+        cmsg = (await page_t.inner_text("#compressStatus")).strip()
+        check("live compress: output much smaller than original", cfn == "sample-heavy-compressed.pdf" and c_out_size < heavy_orig * 0.5 and "smaller" in cmsg,
+              f"{heavy_orig} -> {c_out_size} / {cmsg}")
+        d = fitz.open(str(out_live_comp))
+        cimgs = [len(d[i].get_images(full=True)) for i in range(len(d))]
+        check("live compressed PDF: 2 pages, one JPEG image each, metadata stripped", len(d) == 2 and cimgs == [1, 1]
+              and not (d.metadata.get("title") or "").strip() and not (d.metadata.get("author") or "").strip()
+              and "SignLane" in (d.metadata.get("producer") or ""), str(d.metadata))
+        d.close()
+        cev = await page_t.evaluate("window.dataLayer.filter(a => a[0] === 'event' && a[1] === 'pdf_compressed').map(a => a[2] || {})")
+        check("live compress: GA4 pdf_compressed event carries original/output bytes and smaller=true",
+              bool(cev) and cev[-1].get("original_bytes") == heavy_orig and cev[-1].get("output_bytes") == c_out_size and cev[-1].get("smaller") is True, str(cev[-1] if cev else None))
+        await page_t.screenshot(path=str(SHOTS / "live-compress-result.png"), full_page=False)
+
+        audit_network(bucket_t, "pdf tools flow")
+        await ctx_t.close()
 
         # ================= Live consent choice (Accept -> granted, restored on reload) =================
         print("\n[live: consent Accept / persistence]", flush=True)

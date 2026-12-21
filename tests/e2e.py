@@ -310,12 +310,17 @@ async def main():
               and index_html.count("googletagmanager.com/gtag/js?id=G-2BGCGD3G3T") == 1)
         check("index loads consent.js", 'assets/consent.js' in index_html)
         check("index loads no external CDN other than the GA tag",
-              not re.search(r'(src|href)="https?://(?!signlane\.runlocaltools\.com|2chil\.github\.io|github\.com|2chil\.gumroad\.com|www\.googletagmanager\.com)', index_html))
+              not re.search(r'(src|href)="https?://(?!signlane\.runlocaltools\.com|(?:[a-z0-9-]+\.)?runlocaltools\.com|2chil\.github\.io|github\.com|2chil\.gumroad\.com|www\.googletagmanager\.com)', index_html))
         root_xml = ET.fromstring((ROOT / "sitemap.xml").read_text(encoding="utf-8"))
         locs = [el.text for el in root_xml.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-        LONGT_TAIL = ["sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html", "free-pdf-signer-no-upload.html"]
-        check("sitemap lists 9 live URLs incl. 5 long-tail pages", len(locs) == 9 and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs)
+        lastmods = [el.text for el in root_xml.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}lastmod")]
+        LONGT_TAIL = ["sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html", "free-pdf-signer-no-upload.html",
+                      "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]
+        LONGTAIL_CTA = {t: 'index.html#tool' for t in LONGT_TAIL[:5]}
+        LONGTAIL_CTA.update({"merge-pdf.html": "index.html?mode=merge#tool", "split-pdf.html": "index.html?mode=split#tool", "compress-pdf.html": "index.html?mode=compress#tool"})
+        check("sitemap lists 12 live URLs incl. 8 long-tail pages", len(locs) == 12 and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs)
               and all(f"https://signlane.runlocaltools.com/{t}" in locs for t in LONGT_TAIL), str(locs))
+        check("sitemap lastmod is 2026-12-22 for every URL", len(lastmods) == 12 and all(d == "2026-12-22" for d in lastmods), str(set(lastmods)))
         for path in ["/assets/consent.js"] + [f"/{t}" for t in LONGT_TAIL]:
             resp = urllib.request.urlopen(base + path)
             check(f"GET {path} → 200", resp.status == 200, f"status={resp.status}")
@@ -325,7 +330,7 @@ async def main():
             url = f"https://signlane.runlocaltools.com/{t}"
             ok = (f'rel="canonical" href="{url}"' in html and f'hreflang="en" href="{url}"' in html and f'hreflang="x-default" href="{url}"' in html
                   and f'property="og:url" content="{url}"' in html and 'assets/consent.js' in html and "G-2BGCGD3G3T" in html
-                  and 'href="index.html#tool"' in html and "<h1>" in html)
+                  and f'href="{LONGTAIL_CTA[t]}"' in html and "<h1>" in html)
             check(f"pSEO {t}: canonical/hreflang/og/GA/consent/CTA present", ok)
             m = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', html, re.S)
             types = []
@@ -333,9 +338,20 @@ async def main():
                 ld = json.loads(m.group(1))
                 types = [g.get("@type") for g in ld.get("@graph", [])]
             check(f"pSEO {t}: JSON-LD has BreadcrumbList + FAQPage (on own domain)", "BreadcrumbList" in types and "FAQPage" in types, str(types))
+            if t in ("merge-pdf.html", "split-pdf.html", "compress-pdf.html"):
+                check(f"pSEO {t}: HowTo + WebPage JSON-LD and tool-mode CTA present", "HowTo" in types and "WebPage" in types and f'href="{LONGTAIL_CTA[t]}"' in html, str(types))
         faq_html = (ROOT / "faq.html").read_text(encoding="utf-8")
-        check("faq links to all 5 long-tail guides", all(f'href="{t}"' in faq_html for t in LONGT_TAIL))
-        check("index links to all 5 long-tail guides", all(f'href="{t}"' in index_html for t in LONGT_TAIL))
+        check("faq links to all 8 long-tail guides", all(f'href="{t}"' in faq_html for t in LONGT_TAIL))
+        check("index links to all 8 long-tail guides", all(f'href="{t}"' in index_html for t in LONGT_TAIL))
+        HTML_PAGES = sorted(p.name for p in ROOT.glob("*.html"))
+        ECOSYSTEM_LINKS = ["https://runlocaltools.com/", "https://snipbg.runlocaltools.com/", "https://textorbit.runlocaltools.com/",
+                           "https://saveimageas.runlocaltools.com/", "https://gridtosheet.runlocaltools.com/"]
+        for name in HTML_PAGES:
+            fh = (ROOT / name).read_text(encoding="utf-8")
+            check(f"footer {name}: RunLocalTools hub + 4 sister tool links", all(link in fh for link in ECOSYSTEM_LINKS))
+        check("index has 4 PDF mode tabs covering Fill & Sign, Merge, Split, Compress",
+              all(f'data-mode="{m}"' in index_html for m in ("sign", "merge", "split", "compress"))
+              and all(f'id="panel{p.capitalize()}"' in index_html for p in ("sign", "merge", "split", "compress")))
         privacy_html = (ROOT / "privacy.html").read_text(encoding="utf-8")
         check("privacy has cookies section + GA4 + Gumroad + consent key",
               'id="cookies"' in privacy_html and "G-2BGCGD3G3T" in privacy_html and "Gumroad" in privacy_html
@@ -360,6 +376,9 @@ async def main():
         check("hero heading visible", "permanently redact" in (await page.locator("h1").inner_text()).lower())
         check("trust chips present", await page.locator(".trust-row .chip").count() == 4)
         check("language picker has 5 languages", await page.locator("#langSelect option").count() == 5)
+        check("4 PDF mode tabs visible; default Fill & Sign panel active",
+              await page.locator(".pdf-mode-tab").count() == 4 and await page.locator("#modeTabSign").get_attribute("aria-selected") == "true"
+              and await page.locator("#panelSign").is_visible() and not await page.locator("#panelMerge").is_visible())
         check("dropzone visible, workspace hidden", await page.locator("#dropzone").is_visible() and not await page.locator("#workspace").is_visible())
         await page.screenshot(path=str(SHOTS / "e2e-initial.png"), full_page=False)
 
@@ -372,6 +391,7 @@ async def main():
         check("ko: download button translated", (await page.locator("#downloadBtn").inner_text()).strip() == "PDF 다운로드", await page.locator("#downloadBtn").inner_text())
         check("ko: tool button translated", (await page.locator("#toolText").inner_text()).strip() == "텍스트", await page.locator("#toolText").inner_text())
         check("ko: hero h1 translated", "영구 삭제" in await page.locator("h1").inner_html())
+        check("ko: new PDF mode tabs translated", (await page.locator("#modeTabMerge").inner_text()).strip() == "PDF 병합" and (await page.locator("#modeTabCompress").inner_text()).strip() == "PDF 압축")
         await page.select_option("#langSelect", "ja")
         await page.wait_for_timeout(150)
         check("ja: signature button translated", (await page.locator("#toolSignature").inner_text()).strip() == "署名", await page.locator("#toolSignature").inner_text())
@@ -1116,6 +1136,175 @@ async def main():
         audit_requests(bucket_p, "pro flow")
         audit_errors(bucket_p, "pro flow")
         await ctx_pro.close()
+
+        # ================= Flow H: PDF power tools — Merge, Split / Extract, Compress =================
+        print("\n[pdf tools: merge / split / compress — real PDF verification]", flush=True)
+        ctx_t = await browser.new_context(viewport={"width": 1440, "height": 1300}, timezone_id="Asia/Seoul", locale="en-US")
+        await stub_ga(ctx_t)
+        page_t = await ctx_t.new_page()
+        bucket_t = new_bucket()
+        await attach_audit(page_t, bucket_t)
+
+        # ---- Merge PDF ----
+        await page_t.goto(base + "/index.html?mode=merge#tool")
+        await page_t.wait_for_function("() => !!window.__signlane", timeout=20000)
+        await page_t.wait_for_timeout(250)
+        check("mode: ?mode=merge opens Merge tab directly", await state(page_t, "S.toolMode") == "merge"
+              and await page_t.locator("#panelMerge").is_visible() and not await page_t.locator("#panelSign").is_visible())
+        check("merge: queue empty → dropzone visible and merge button disabled",
+              await page_t.locator("#mergeDropzone").is_visible() and await page_t.locator("#mergeDownload").is_disabled())
+        await page_t.set_input_files("#mergeInput", [str(FIX / "sample-form.pdf"), str(FIX / "sample-plain.pdf")])
+        await page_t.wait_for_function("() => window.__signlane.mergeState.items.length === 2", timeout=20000)
+        await page_t.wait_for_timeout(120)
+        mst = await page_t.evaluate("() => ({items: window.__signlane.mergeState.items.map(i => ({name: i.name, pages: i.pages})), rows: document.querySelectorAll('#mergeList .merge-item').length, draggable: [...document.querySelectorAll('#mergeList .merge-item')].every(el => el.getAttribute('draggable') === 'true'), disabled: document.getElementById('mergeDownload').disabled, status: document.getElementById('mergeStatus').textContent, count: document.getElementById('mergeCount').textContent})")
+        check("merge: 2 PDFs queued (4 pages total), draggable rows, button enabled",
+              mst["items"] == [{"name": "sample-form.pdf", "pages": 2}, {"name": "sample-plain.pdf", "pages": 2}]
+              and mst["rows"] == 2 and mst["draggable"] and not mst["disabled"] and "4 pages" in mst["count"] and "2 PDFs" in mst["status"], str(mst))
+        # reorder: move second item up
+        await page_t.locator("#mergeList .merge-item").nth(1).locator('[data-merge-act="up"]').click()
+        await page_t.wait_for_timeout(120)
+        order = await page_t.evaluate("window.__signlane.mergeState.items.map(i => i.name)")
+        check("merge: reordering changes the page order", order == ["sample-plain.pdf", "sample-form.pdf"], str(order))
+        await page_t.screenshot(path=str(SHOTS / "e2e-merge-queue.png"), full_page=False)
+        out_merge = OUT / "tools-merged.pdf"
+        mfname, mbytes = await wait_download(page_t, out_merge, lambda: page_t.click("#mergeDownload"))
+        await page_t.wait_for_function("() => !window.__signlane.mergeState.busy && document.getElementById('mergeStatus').classList.contains('is-success')", timeout=60000)
+        check("merge: download named after first PDF and status reports 4 pages", mfname == "sample-plain-merged.pdf" and "4 pages" in (await page_t.inner_text("#mergeStatus")), f"{mfname} / {await page_t.inner_text('#mergeStatus')}")
+        mdoc = fitz.open(str(out_merge))
+        mtexts = [norm(mdoc[i].get_text()) for i in range(len(mdoc))]
+        check("merged output: 4 pages in reordered order", len(mdoc) == 4 and "SERVICE AGREEMENT" in mtexts[0] and "CONFIDENTIAL ADDENDUM" in mtexts[1]
+              and "RENTAL APPLICATION FORM" in mtexts[2] and "APPLICANT STATEMENT" in mtexts[3], str([t[:32] for t in mtexts]))
+        check("merged output: SignLane producer and clean metadata", "SignLane" in (mdoc.metadata.get("producer") or "") and not (mdoc.metadata.get("author") or "").strip(), str(mdoc.metadata))
+        mdoc.close()
+        mev = await page_t.evaluate("window.dataLayer.filter(a => a[0] === 'event' && a[1] === 'pdf_merged').map(a => a[2] || {})")
+        check("merge: GA4 pdf_merged carries files=2/pages=4/bytes", bool(mev) and mev[-1].get("files") == 2 and mev[-1].get("pages") == 4 and mev[-1].get("bytes") == mbytes, str(mev[-1] if mev else None))
+
+        # ---- Split / Extract PDF ----
+        await page_t.click("#modeTabSplit")
+        await page_t.wait_for_timeout(150)
+        check("mode: Split tab switches panels", await state(page_t, "S.toolMode") == "split"
+              and await page_t.locator("#panelSplit").is_visible() and not await page_t.locator("#panelMerge").is_visible())
+        await page_t.set_input_files("#splitInput", str(FIX / "sample-pages5.pdf"))
+        await page_t.wait_for_function("() => window.__signlane.splitState.pages.length === 5", timeout=20000)
+        await page_t.wait_for_function("() => document.getElementById('splitGrid').dataset.rendered === '1'", timeout=30000)
+        sst = await page_t.evaluate("() => ({thumbs: document.querySelectorAll('#splitGrid .split-thumb').length, canvases: [...document.querySelectorAll('#splitGrid canvas')].filter(c => c.width > 0 && c.height > 0).length, selected: window.__signlane.splitState.selected.size, extractDisabled: document.getElementById('splitExtractBtn').disabled, eachDisabled: document.getElementById('splitEachBtn').disabled, meta: document.getElementById('splitFileMeta').textContent})")
+        check("split: 5 page thumbnails rendered and actions disabled until selection",
+              sst["thumbs"] == 5 and sst["canvases"] == 5 and sst["selected"] == 0 and sst["extractDisabled"] and sst["eachDisabled"] and "5 pages" in sst["meta"], str(sst))
+        # invalid range rejected
+        await page_t.fill("#splitRange", "0, 9")
+        await page_t.wait_for_timeout(120)
+        bad = await page_t.evaluate("() => ({dis: document.getElementById('splitExtractBtn').disabled, msg: document.getElementById('splitStatus').textContent, err: document.getElementById('splitStatus').classList.contains('is-error')})")
+        check("split: out-of-range input shows error and disables extract", bad["dis"] and bad["err"] and "1-3, 5" in bad["msg"], str(bad))
+        # range input 1-3, 5
+        await page_t.fill("#splitRange", "1-3, 5")
+        await page_t.wait_for_timeout(150)
+        rsel = await page_t.evaluate("() => ({sel: [...window.__signlane.splitState.selected], thumbs: document.querySelectorAll('#splitGrid .split-thumb.is-selected').length, extractDisabled: document.getElementById('splitExtractBtn').disabled, eachDisabled: document.getElementById('splitEachBtn').disabled})")
+        check("split: range 1-3, 5 selects pages 1,2,3,5 and syncs thumbnails",
+              rsel["sel"] == [0, 1, 2, 4] and rsel["thumbs"] == 4 and not rsel["extractDisabled"] and not rsel["eachDisabled"], str(rsel))
+        await page_t.screenshot(path=str(SHOTS / "e2e-split-range.png"), full_page=False)
+        out_extract = OUT / "tools-split-extracted.pdf"
+        efname, ebytes = await wait_download(page_t, out_extract, lambda: page_t.click("#splitExtractBtn"))
+        await page_t.wait_for_function("() => !window.__signlane.splitState.busy && document.getElementById('splitStatus').classList.contains('is-success')", timeout=60000)
+        check("split: extracted download named sample-pages5-extracted.pdf", efname == "sample-pages5-extracted.pdf", efname)
+        edoc = fitz.open(str(out_extract))
+        etexts = [norm(edoc[i].get_text()) for i in range(len(edoc))]
+        check("split output: 4 pages = 1,2,3,5 with page 4 omitted", len(edoc) == 4
+              and all(f"EXTRACT PAGE {n} OF 5" in etexts[i] and f"PAGE-TOKEN-{n}" in etexts[i] for i, n in enumerate([1, 2, 3, 5]))
+              and all("PAGE-TOKEN-4" not in t for t in etexts), str([t[:32] for t in etexts]))
+        check("split output: text/vector kept and SignLane producer", "SignLane" in (edoc.metadata.get("producer") or ""), str(edoc.metadata))
+        edoc.close()
+        # thumbnail click selection → range sync → split each (ZIP)
+        await page_t.click("#splitSelectNone")
+        await page_t.locator("#splitGrid .split-thumb").nth(1).click()
+        await page_t.locator("#splitGrid .split-thumb").nth(3).click()
+        await page_t.wait_for_timeout(120)
+        tsel = await page_t.evaluate("() => ({sel: [...window.__signlane.splitState.selected], range: document.getElementById('splitRange').value, thumbs: document.querySelectorAll('#splitGrid .split-thumb.is-selected').length, eachDisabled: document.getElementById('splitEachBtn').disabled})")
+        check("split: thumbnail clicks toggle pages 2 and 4 and sync the range box",
+              tsel["sel"] == [1, 3] and tsel["range"] == "2, 4" and tsel["thumbs"] == 2 and not tsel["eachDisabled"], str(tsel))
+        out_zip = OUT / "tools-split-pages.zip"
+        zfname, zbytes = await wait_download(page_t, out_zip, lambda: page_t.click("#splitEachBtn"))
+        await page_t.wait_for_function("() => !window.__signlane.splitState.busy && document.getElementById('splitStatus').classList.contains('is-success')", timeout=60000)
+        zf = zipfile.ZipFile(out_zip)
+        znames = sorted(zf.namelist())
+        check("split each: ZIP has one PDF per selected page with valid CRCs",
+              zfname == "sample-pages5-split.zip" and znames == ["sample-pages5-page-2.pdf", "sample-pages5-page-4.pdf"] and zf.testzip() is None, f"{zfname} {znames}")
+        zdir = OUT / "tools-split-zip"
+        zdir.mkdir(exist_ok=True)
+        for nm in znames:
+            (zdir / nm).write_bytes(zf.read(nm))
+        zf.close()
+        for page_no, nm in [(2, "sample-pages5-page-2.pdf"), (4, "sample-pages5-page-4.pdf")]:
+            zdoc = fitz.open(str(zdir / nm))
+            ztxt = norm(zdoc[0].get_text())
+            check(f"split each: {nm} is 1 page with PAGE-TOKEN-{page_no}", len(zdoc) == 1 and f"PAGE-TOKEN-{page_no}" in ztxt, ztxt[:80])
+            zdoc.close()
+        sev = await page_t.evaluate("window.dataLayer.filter(a => a[0] === 'event' && a[1] === 'pdf_split').map(a => a[2] || {})")
+        check("split: GA4 pdf_split events sent for extract and separate modes",
+              any(e.get("mode") == "extract" and e.get("pages") == 4 and e.get("source_pages") == 5 and e.get("bytes") == ebytes for e in sev)
+              and any(e.get("mode") == "separate" and e.get("files") == 2 and e.get("bytes") == zbytes for e in sev), str(sev[-2:]))
+        await page_t.click("#splitClose")
+        await page_t.wait_for_timeout(120)
+        check("split: closing returns to the split dropzone", await page_t.locator("#splitDropzone").is_visible() and not await page_t.locator("#splitWorkspace").is_visible())
+
+        # ---- Compress / Optimize PDF ----
+        await page_t.click("#modeTabCompress")
+        await page_t.wait_for_timeout(150)
+        check("mode: Compress tab switches panels", await state(page_t, "S.toolMode") == "compress"
+              and await page_t.locator("#panelCompress").is_visible() and not await page_t.locator("#panelSplit").is_visible())
+        await page_t.set_input_files("#compressInput", str(FIX / "sample-heavy.pdf"))
+        await page_t.wait_for_function("() => window.__signlane.compressState.pages === 2", timeout=20000)
+        await page_t.wait_for_timeout(120)
+        copt = await page_t.evaluate("() => ({mode: document.getElementById('compressMode').value, dpi: document.getElementById('compressDpi').value, quality: document.getElementById('compressQuality').value, disabled: document.getElementById('compressRun').disabled, meta: document.getElementById('compressFileMeta').textContent})")
+        check("compress: image-heavy PDF loaded with balanced defaults",
+              copt["mode"] == "raster" and copt["dpi"] == "150" and copt["quality"] == "0.8" and not copt["disabled"] and "2 pages" in copt["meta"], str(copt))
+        heavy_orig = (FIX / "sample-heavy.pdf").stat().st_size
+        out_comp = OUT / "tools-compressed.pdf"
+        cfname, cbytes = await wait_download(page_t, out_comp, lambda: page_t.click("#compressRun"))
+        await page_t.wait_for_function("() => !window.__signlane.compressState.busy && document.getElementById('compressStatus').classList.contains('is-success')", timeout=90000)
+        cmsg = (await page_t.inner_text("#compressStatus")).strip()
+        check("compress: download named sample-heavy-compressed.pdf and status shows smaller",
+              cfname == "sample-heavy-compressed.pdf" and "smaller" in cmsg and "downloaded" in cmsg, f"{cfname} / {cmsg}")
+        check("compress: output is significantly smaller than original", cbytes < heavy_orig * 0.5 and cbytes > 10000, f"{heavy_orig} -> {cbytes} ({cbytes / heavy_orig:.2%})")
+        cdoc = fitz.open(str(out_comp))
+        cimgs = [len(cdoc[i].get_images(full=True)) for i in range(len(cdoc))]
+        cmeta = cdoc.metadata
+        check("compressed output: 2 pages, each a single JPEG page image", len(cdoc) == 2 and cimgs == [1, 1], f"pages={len(cdoc)} imgs={cimgs}")
+        check("compressed output: metadata stripped and SignLane producer set",
+              not (cmeta.get("title") or "").strip() and not (cmeta.get("author") or "").strip()
+              and "SignLane" in (cmeta.get("producer") or "") and "SignLane" in (cmeta.get("creator") or ""), str(cmeta))
+        cdoc.close()
+        cev = await page_t.evaluate("window.dataLayer.filter(a => a[0] === 'event' && a[1] === 'pdf_compressed').map(a => a[2] || {})")
+        check("compress: GA4 pdf_compressed carries sizes, DPI/quality, smaller=true",
+              bool(cev) and cev[-1].get("original_bytes") == heavy_orig and cev[-1].get("output_bytes") == cbytes
+              and cev[-1].get("smaller") is True and cev[-1].get("dpi") == 150 and cev[-1].get("quality") == 0.8 and cev[-1].get("mode") == "raster", str(cev[-1] if cev else None))
+        await page_t.screenshot(path=str(SHOTS / "e2e-compress-result.png"), full_page=False)
+
+        # not-smaller warning on an already-small text PDF
+        await page_t.click("#compressClose")
+        await page_t.wait_for_timeout(120)
+        await page_t.set_input_files("#compressInput", str(FIX / "sample-form.pdf"))
+        await page_t.wait_for_function("() => window.__signlane.compressState.pages === 2", timeout=20000)
+        await page_t.select_option("#compressDpi", "200")
+        await page_t.select_option("#compressQuality", "0.9")
+        await page_t.click("#compressRun")
+        await page_t.wait_for_function("() => !window.__signlane.compressState.busy && document.getElementById('compressStatus').classList.contains('is-warning')", timeout=90000)
+        wst = await page_t.evaluate("() => ({status: document.getElementById('compressStatus').textContent, anyway: !document.getElementById('compressDownloadAnyway').hidden, last: window.__signlaneLastCompress, warn: document.getElementById('compressStatus').classList.contains('is-warning')})")
+        check("compress: larger result shows warning, does not auto-download, offers Download anyway",
+              wst["warn"] and wst["anyway"] and wst["last"] and wst["last"].get("smaller") is False and wst["last"].get("output") > wst["last"].get("original")
+              and "larger" in wst["status"] and "Download anyway" not in wst["status"], str({k: wst[k] for k in ('warn', 'anyway', 'last')}) + f" / {wst['status'][:120]}")
+        cev2 = await page_t.evaluate("window.dataLayer.filter(a => a[0] === 'event' && a[1] === 'pdf_compressed').map(a => a[2] || {})")
+        check("compress: warning run still reports pdf_compressed with smaller=false", bool(cev2) and cev2[-1].get("smaller") is False and cev2[-1].get("dpi") == 200, str(cev2[-1] if cev2 else None))
+        # metadata-only mode disables DPI/quality and updates the explanation
+        await page_t.select_option("#compressMode", "clean")
+        await page_t.wait_for_timeout(120)
+        cln = await page_t.evaluate("() => ({dpiDis: document.getElementById('compressDpi').disabled, qDis: document.getElementById('compressQuality').disabled, hint: document.getElementById('compressHint').textContent})")
+        check("compress: metadata-only mode disables DPI/quality and explains it keeps text/vectors",
+              cln["dpiDis"] and cln["qDis"] and "text" in cln["hint"].lower() and "metadata" in cln["hint"].lower(), str(cln))
+        await page_t.screenshot(path=str(SHOTS / "e2e-compress-warning.png"), full_page=False)
+
+        audit_requests(bucket_t, "pdf tools flow")
+        audit_errors(bucket_t, "pdf tools flow")
+        await ctx_t.close()
 
         # ================= Flow G: cookie consent + Consent Mode v2 =================
         print("\n[consent: banner, choices, Consent Mode v2]", flush=True)

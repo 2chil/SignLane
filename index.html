@@ -73,6 +73,8 @@
         "True permanent redaction: redacted pages are rasterized into a new document so original text cannot be copied or searched",
         "Optional form flattening, vector quality preserved on non-redacted pages",
         "Five-language interface (English, Korean, Japanese, Spanish, German)",
+        "Merge multiple PDFs, split or extract pages, and compress PDFs locally with pdf-lib and pdf.js",
+        "Compress PDFs by resampling pages as JPEG at a chosen DPI and quality, or remove metadata only",
         "Unlimited free use, no sign-up, no watermark"
       ]
     },
@@ -113,6 +115,11 @@
           "@type": "Question",
           "name": "What is SignLane Pro?",
           "acceptedAnswer": { "@type": "Answer", "text": "Pro is a one-time $9 lifetime license for heavier workflows: a batch queue for multiple PDFs with one ZIP download, 300 DPI redaction, and unlimited saved signatures on your device. One license key works on every browser and device you use. The free tool stays free and unlimited — filling, signing and 150/200 DPI redaction need no license." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can SignLane merge, split and compress PDFs?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. SignLane includes free browser-local Merge, Split / Extract and Compress tabs. Merge combines multiple PDFs in a chosen order, Split extracts pages by range like 1-3, 5 or by thumbnail into one PDF or separate files, and Compress resamples pages as JPEG at a chosen DPI and quality or removes metadata only — with a warning if the result would be larger than the original." }
         }
       ]
     }
@@ -173,6 +180,13 @@
   <section class="tool-section" id="tool">
     <div class="container">
       <div class="tool-shell" id="toolShell">
+        <nav class="pdf-mode-tabs" id="pdfModeTabs" role="tablist" aria-label="PDF tools">
+          <button type="button" class="pdf-mode-tab is-active" id="modeTabSign" data-mode="sign" role="tab" aria-selected="true" aria-controls="panelSign" data-i18n="mode_sign">Fill &amp; Sign</button>
+          <button type="button" class="pdf-mode-tab" id="modeTabMerge" data-mode="merge" role="tab" aria-selected="false" aria-controls="panelMerge" tabindex="-1" data-i18n="mode_merge">Merge PDF</button>
+          <button type="button" class="pdf-mode-tab" id="modeTabSplit" data-mode="split" role="tab" aria-selected="false" aria-controls="panelSplit" tabindex="-1" data-i18n="mode_split">Split / Extract</button>
+          <button type="button" class="pdf-mode-tab" id="modeTabCompress" data-mode="compress" role="tab" aria-selected="false" aria-controls="panelCompress" tabindex="-1" data-i18n="mode_compress">Compress PDF</button>
+        </nav>
+        <div class="mode-panel" id="panelSign" data-mode-panel="sign">
         <!-- Dropzone -->
         <div class="dropzone" id="dropzone">
           <div class="drop-icon" aria-hidden="true">
@@ -377,6 +391,164 @@
             </div>
           </div>
         </div>
+        </div>
+
+        <!-- Merge PDF -->
+        <div class="mode-panel" id="panelMerge" data-mode-panel="merge" hidden>
+          <div class="mode-head">
+            <div>
+              <h2 data-i18n="merge_title">Merge PDF files</h2>
+              <p data-i18n="merge_lead">Combine multiple PDFs into one document. Drag to reorder or use the arrows, then download a single merged PDF — 100% in your browser.</p>
+            </div>
+            <span class="mode-badge" data-i18n="mode_free">Free · Local</span>
+          </div>
+          <div class="mode-content">
+            <div class="dropzone mode-dropzone" id="mergeDropzone">
+              <div class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M12 8v8M8 12h8"/></svg>
+              </div>
+              <h3 data-i18n="merge_drop_t">Drop PDFs here to merge</h3>
+              <p data-i18n="merge_drop_s">or choose two or more PDF files from your device — nothing is uploaded.</p>
+              <div class="drop-actions">
+                <button type="button" class="btn-primary" id="mergeChooseBtn" data-i18n="merge_choose">Choose PDF files</button>
+              </div>
+              <p class="drop-note" data-i18n="drop_note">100% processed on your device · No upload · No account</p>
+              <p class="error-msg" id="mergeError" role="alert" hidden></p>
+              <input type="file" id="mergeInput" accept="application/pdf,.pdf" multiple hidden />
+            </div>
+            <div class="mode-workspace" id="mergeQueueWrap" hidden>
+              <div class="mode-list-head">
+                <h3><span data-i18n="merge_list_title">Files to merge</span> <span class="count" id="mergeCount"></span></h3>
+                <div class="mode-mini-actions">
+                  <button type="button" class="btn-ghost" id="mergeAddMore" data-i18n="merge_add_more">Add more PDFs</button>
+                  <button type="button" class="btn-ghost" id="mergeClear" data-i18n="merge_clear">Clear list</button>
+                </div>
+              </div>
+              <div class="merge-list" id="mergeList"></div>
+              <div class="mode-actions">
+                <button type="button" class="btn-primary" id="mergeDownload" data-i18n="merge_download" disabled>Merge &amp; download PDF</button>
+              </div>
+              <p class="mode-status" id="mergeStatus" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split / Extract PDF -->
+        <div class="mode-panel" id="panelSplit" data-mode-panel="split" hidden>
+          <div class="mode-head">
+            <div>
+              <h2 data-i18n="split_title">Split or extract PDF pages</h2>
+              <p data-i18n="split_lead">Pick pages by clicking thumbnails or by typing a range like 1-3, 5. Extract them into one new PDF, or split each selected page into its own file (ZIP).</p>
+            </div>
+            <span class="mode-badge" data-i18n="mode_free">Free · Local</span>
+          </div>
+          <div class="mode-content">
+            <div class="dropzone mode-dropzone" id="splitDropzone">
+              <div class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="18" rx="1.5"/><path d="M12 8v8M9 12h6"/></svg>
+              </div>
+              <h3 data-i18n="split_drop_t">Drop a PDF here to split</h3>
+              <p data-i18n="split_drop_s">or choose a PDF from your device — pages stay in your browser.</p>
+              <div class="drop-actions">
+                <button type="button" class="btn-primary" id="splitChooseBtn" data-i18n="split_choose">Choose PDF</button>
+              </div>
+              <p class="drop-note" data-i18n="drop_note">100% processed on your device · No upload · No account</p>
+              <p class="error-msg" id="splitError" role="alert" hidden></p>
+              <input type="file" id="splitInput" accept="application/pdf,.pdf" hidden />
+            </div>
+            <div class="mode-workspace split-workspace" id="splitWorkspace" hidden>
+              <div class="ws-toolbar mode-toolbar">
+                <div class="ws-file"><span id="splitFileName"></span><span id="splitFileMeta"></span></div>
+                <div class="ws-actions"><button type="button" class="btn-ghost" id="splitClose" data-i18n-title="close_file" title="Close file">✕</button></div>
+              </div>
+              <div class="split-body">
+                <div class="split-controls">
+                  <label class="mode-field"><span data-i18n="split_range_label">Pages to extract</span>
+                    <input type="text" id="splitRange" autocomplete="off" spellcheck="false" placeholder="e.g. 1-3, 5" data-i18n-placeholder="split_range_ph" />
+                  </label>
+                  <div class="split-quick">
+                    <button type="button" class="btn-ghost" id="splitSelectAll" data-i18n="split_select_all">Select all</button>
+                    <button type="button" class="btn-ghost" id="splitSelectNone" data-i18n="split_select_none">Clear selection</button>
+                  </div>
+                  <p class="small" data-i18n="split_tip">Click page thumbnails to toggle pages. The range box and thumbnails stay in sync.</p>
+                  <div class="mode-actions split-actions">
+                    <button type="button" class="btn-primary" id="splitExtractBtn" data-i18n="split_extract" disabled>Extract selected pages to PDF</button>
+                    <button type="button" class="btn-secondary" id="splitEachBtn" data-i18n="split_each" disabled>Split each selected page (ZIP)</button>
+                  </div>
+                  <p class="mode-status" id="splitStatus" role="status" aria-live="polite"></p>
+                </div>
+                <div class="split-grid" id="splitGrid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compress / Optimize PDF -->
+        <div class="mode-panel" id="panelCompress" data-mode-panel="compress" hidden>
+          <div class="mode-head">
+            <div>
+              <h2 data-i18n="compress_title">Compress &amp; optimize PDF</h2>
+              <p data-i18n="compress_lead">Reduce PDF size in your browser. Resample pages as JPEG at the DPI and quality you choose, or strip metadata only. If the result is not smaller, SignLane tells you instead of handing you a larger file.</p>
+            </div>
+            <span class="mode-badge" data-i18n="mode_free">Free · Local</span>
+          </div>
+          <div class="mode-content">
+            <div class="dropzone mode-dropzone" id="compressDropzone">
+              <div class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4"/><path d="M14 4v6h6M10 20v-6H4"/><path d="M20 14v4a2 2 0 0 1-2 2h-4M4 10V6a2 2 0 0 1 2-2h4"/></svg>
+              </div>
+              <h3 data-i18n="compress_drop_t">Drop a PDF here to compress</h3>
+              <p data-i18n="compress_drop_s">or choose a PDF from your device — nothing is uploaded.</p>
+              <div class="drop-actions">
+                <button type="button" class="btn-primary" id="compressChooseBtn" data-i18n="compress_choose">Choose PDF</button>
+              </div>
+              <p class="drop-note" data-i18n="drop_note">100% processed on your device · No upload · No account</p>
+              <p class="error-msg" id="compressError" role="alert" hidden></p>
+              <input type="file" id="compressInput" accept="application/pdf,.pdf" hidden />
+            </div>
+            <div class="mode-workspace" id="compressWorkspace" hidden>
+              <div class="ws-toolbar mode-toolbar">
+                <div class="ws-file"><span id="compressFileName"></span><span id="compressFileMeta"></span></div>
+                <div class="ws-actions"><button type="button" class="btn-ghost" id="compressClose" data-i18n-title="close_file" title="Close file">✕</button></div>
+              </div>
+              <div class="compress-body">
+                <div class="compress-options">
+                  <label class="mode-field"><span data-i18n="compress_mode_label">Method</span>
+                    <select id="compressMode">
+                      <option value="raster" data-i18n="compress_mode_raster">Resample pages as JPEG + remove metadata</option>
+                      <option value="clean" data-i18n="compress_mode_clean">Remove metadata only (keep text &amp; vectors)</option>
+                    </select>
+                  </label>
+                  <div class="compress-grid2">
+                    <label class="mode-field"><span data-i18n="compress_dpi_label">Image DPI</span>
+                      <select id="compressDpi">
+                        <option value="200">200 DPI</option>
+                        <option value="150" selected>150 DPI</option>
+                        <option value="120">120 DPI</option>
+                        <option value="96">96 DPI</option>
+                      </select>
+                    </label>
+                    <label class="mode-field"><span data-i18n="compress_quality_label">JPEG quality</span>
+                      <select id="compressQuality">
+                        <option value="0.9">90%</option>
+                        <option value="0.8" selected>80%</option>
+                        <option value="0.7">70%</option>
+                        <option value="0.6">60%</option>
+                        <option value="0.5">50%</option>
+                      </select>
+                    </label>
+                  </div>
+                  <p class="small" id="compressHint" data-i18n="compress_raster_note">Pages become images, so text will no longer be selectable. Lower DPI and quality make the file smaller; check the result before sending it.</p>
+                  <div class="mode-actions">
+                    <button type="button" class="btn-primary" id="compressRun" data-i18n="compress_run">Compress &amp; download PDF</button>
+                    <button type="button" class="btn-secondary" id="compressDownloadAnyway" data-i18n="compress_anyway" hidden>Download anyway</button>
+                  </div>
+                  <p class="mode-status" id="compressStatus" role="status" aria-live="polite"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -473,6 +645,9 @@
         <a class="guide-card" href="redact-pdf.html"><strong>Redact a PDF permanently</strong><span>Erase text for real — redacted pages are rebuilt as images.</span></a>
         <a class="guide-card" href="docusign-alternative.html"><strong>Free DocuSign alternative</strong><span>A private, no-upload way to sign everyday paperwork.</span></a>
         <a class="guide-card" href="free-pdf-signer-no-upload.html"><strong>Free PDF signer, no upload</strong><span>Why local signing is safer than cloud e-sign tools.</span></a>
+        <a class="guide-card" href="merge-pdf.html"><strong>Merge PDF files</strong><span>Combine several PDFs into one, reorder pages, no upload.</span></a>
+        <a class="guide-card" href="split-pdf.html"><strong>Split or extract PDF pages</strong><span>Pick pages by range or thumbnail and save a new PDF.</span></a>
+        <a class="guide-card" href="compress-pdf.html"><strong>Compress a PDF</strong><span>Reduce file size with DPI/JPEG quality or metadata cleanup.</span></a>
       </div>
     </div>
   </section>
@@ -488,10 +663,20 @@
       <a href="sign-pdf.html">Sign PDF</a>
       <a href="fill-pdf-form.html">Fill a form</a>
       <a href="redact-pdf.html">Redact PDF</a>
+      <a href="merge-pdf.html">Merge PDF</a>
+      <a href="split-pdf.html">Split PDF</a>
+      <a href="compress-pdf.html">Compress PDF</a>
       <a href="faq.html" data-i18n="footer_faq">FAQ</a>
       <a href="about.html" data-i18n="footer_about">About</a>
       <a href="privacy.html" data-i18n="footer_privacy">Privacy</a>
     </div>
+  </div>
+  <div class="container footer-network">
+    <span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://snipbg.runlocaltools.com/">SnipBG</a>
+    <a href="https://textorbit.runlocaltools.com/">TextOrbit</a>
+    <a href="https://saveimageas.runlocaltools.com/">Save Image As</a>
+    <a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a>
   </div>
 </footer>
 

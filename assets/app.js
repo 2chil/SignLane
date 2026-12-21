@@ -199,6 +199,48 @@ const I18N = {
     export_done: 'Downloaded {name} · {pages} pages · {size}',
     export_done_redact: 'Downloaded {name} · {pages} pages · {redacted} page(s) permanently rasterized at {dpi} DPI · {size}',
     export_failed: 'Export failed: {msg}',
+    // --- PDF power tools: merge / split / compress ---
+    mode_sign: 'Fill & Sign', mode_merge: 'Merge PDF', mode_split: 'Split / Extract', mode_compress: 'Compress PDF', mode_free: 'Free · Local',
+    page_count: '{n} pages', move_up: 'Move up', move_down: 'Move down', remove_item: 'Remove',
+    merge_title: 'Merge PDF files',
+    merge_lead: 'Combine multiple PDFs into one document. Drag to reorder or use the arrows, then download a single merged PDF — 100% in your browser.',
+    merge_drop_t: 'Drop PDFs here to merge',
+    merge_drop_s: 'or choose two or more PDF files from your device — nothing is uploaded.',
+    merge_choose: 'Choose PDF files', merge_add_more: 'Add more PDFs', merge_list_title: 'Files to merge', merge_clear: 'Clear list',
+    merge_download: 'Merge & download PDF', merge_busy: 'Merging…',
+    merge_hint_min: 'Add at least 2 PDFs to merge.',
+    merge_max: 'Up to {n} PDFs can be merged at once.',
+    merge_ready: '{n} PDFs · {pages} pages total — ready to merge.',
+    merge_merging: 'Merging {n} PDFs…',
+    merge_done: 'Merged {n} PDFs into {name} · {pages} pages · {size}',
+    merge_skipped: 'Some files were skipped: {msg}',
+    split_title: 'Split or extract PDF pages',
+    split_lead: 'Pick pages by clicking thumbnails or by typing a range like 1-3, 5. Extract them into one new PDF, or split each selected page into its own file (ZIP).',
+    split_drop_t: 'Drop a PDF here to split',
+    split_drop_s: 'or choose a PDF from your device — pages stay in your browser.',
+    split_choose: 'Choose PDF', split_range_label: 'Pages to extract', split_range_ph: 'e.g. 1-3, 5',
+    split_range_invalid: 'Enter page numbers like 1-3, 5 (this PDF has {total} pages).',
+    split_select_all: 'Select all', split_select_none: 'Clear selection',
+    split_tip: 'Click page thumbnails to toggle pages. The range box and thumbnails stay in sync.',
+    split_extract: 'Extract selected pages to PDF', split_each: 'Split each selected page (ZIP)',
+    split_selected: '{n} of {total} pages selected', split_none: 'Select at least one page.',
+    split_each_need_two: 'Select at least 2 pages to split into separate PDFs.',
+    split_extracting: 'Building PDF from {n} page(s)…', split_done: 'Downloaded {name} · {pages} page(s) · {size}',
+    split_each_busy: 'Splitting {n} pages into separate PDFs…', split_each_done: 'Downloaded {name} · {n} separate PDFs · {size}',
+    split_file_meta: '{pages} pages · {size}',
+    compress_title: 'Compress & optimize PDF',
+    compress_lead: 'Reduce PDF size in your browser. Resample pages as JPEG at the DPI and quality you choose, or strip metadata only. If the result is not smaller, SignLane tells you instead of handing you a larger file.',
+    compress_drop_t: 'Drop a PDF here to compress', compress_drop_s: 'or choose a PDF from your device — nothing is uploaded.',
+    compress_choose: 'Choose PDF', compress_file_meta: '{pages} pages · {size} original',
+    compress_mode_label: 'Method', compress_mode_raster: 'Resample pages as JPEG + remove metadata', compress_mode_clean: 'Remove metadata only (keep text & vectors)',
+    compress_dpi_label: 'Image DPI', compress_quality_label: 'JPEG quality',
+    compress_raster_note: 'Pages become images, so text will no longer be selectable. Lower DPI and quality make the file smaller; check the result before sending it.',
+    compress_clean_note: 'Keeps text, links and vector graphics intact. Only document metadata (title, author, subject, keywords) is removed and the file is rebuilt.',
+    compress_run: 'Compress & download PDF', compress_working: 'Compressing page {i}/{n}…', compress_working_clean: 'Cleaning metadata and rebuilding PDF…',
+    compress_done: 'Compressed: {from} → {to} ({percent}% smaller) · {pages} pages · downloaded {name}',
+    compress_clean_done: 'Metadata removed: {from} → {to} ({percent}% smaller) · {pages} pages · downloaded {name}',
+    compress_not_smaller: 'This PDF is already well optimized — the result would be larger ({from} → {to}). Try a lower DPI/JPEG quality, choose “Remove metadata only”, or keep your original.',
+    compress_anyway: 'Download anyway', compress_anyway_done: 'Downloaded the larger version: {name} · {size}',
   },
   ko: {
     nav_how: '작동 방식', nav_why: 'SignLane인 이유', nav_pro: 'Pro', nav_faq: 'FAQ', nav_about: '소개', nav_privacy: '개인정보', nav_open: 'PDF 열기',
@@ -355,6 +397,48 @@ const I18N = {
     export_done: '{name} 다운로드 완료 · {pages}페이지 · {size}',
     export_done_redact: '{name} 다운로드 완료 · {pages}페이지 · {redacted}페이지 영구 래스터화({dpi} DPI) · {size}',
     export_failed: '내보내기 실패: {msg}',
+    // --- PDF power tools: merge / split / compress ---
+    mode_sign: '작성·서명', mode_merge: 'PDF 병합', mode_split: '분할·추출', mode_compress: 'PDF 압축', mode_free: '무료 · 로컬',
+    page_count: '{n}페이지', move_up: '위로 이동', move_down: '아래로 이동', remove_item: '삭제',
+    merge_title: 'PDF 파일 병합',
+    merge_lead: '여러 PDF를 하나의 문서로 합칩니다. 드래그하거나 화살표로 순서를 바꾼 뒤 병합된 PDF 하나로 내려받으세요. 100% 브라우저 안에서 처리됩니다.',
+    merge_drop_t: '병합할 PDF를 여기에 놓으세요',
+    merge_drop_s: '또는 기기에서 PDF 파일을 두 개 이상 선택하세요 — 아무것도 업로드되지 않습니다.',
+    merge_choose: 'PDF 파일 선택', merge_add_more: 'PDF 더 추가', merge_list_title: '병합할 파일', merge_clear: '목록 비우기',
+    merge_download: '병합해 PDF 다운로드', merge_busy: '병합 중…',
+    merge_hint_min: '병합하려면 PDF를 2개 이상 추가하세요.',
+    merge_max: '한 번에 PDF를 최대 {n}개까지 병합할 수 있습니다.',
+    merge_ready: 'PDF {n}개 · 총 {pages}페이지 — 병합할 준비가 되었습니다.',
+    merge_merging: 'PDF {n}개 병합 중…',
+    merge_done: 'PDF {n}개를 {name}(으)로 병합 · {pages}페이지 · {size}',
+    merge_skipped: '일부 파일을 건너뛰었습니다: {msg}',
+    split_title: 'PDF 페이지 분할·추출',
+    split_lead: '썸네일을 클릭하거나 1-3, 5처럼 범위를 입력해 페이지를 고르세요. 선택한 페이지를 하나의 새 PDF로 추출하거나, 각 페이지를 별도 PDF로 나눠 ZIP으로 내려받을 수 있습니다.',
+    split_drop_t: '분할할 PDF를 여기에 놓으세요',
+    split_drop_s: '또는 기기에서 PDF를 선택하세요 — 페이지는 브라우저 안에만 머뭅니다.',
+    split_choose: 'PDF 선택', split_range_label: '추출할 페이지', split_range_ph: '예: 1-3, 5',
+    split_range_invalid: '1-3, 5 형식으로 페이지 번호를 입력하세요(이 PDF는 {total}페이지).',
+    split_select_all: '전체 선택', split_select_none: '선택 해제',
+    split_tip: '페이지 썸네일을 클릭해 선택하세요. 범위 입력칸과 썸네일 선택이 서로 동기화됩니다.',
+    split_extract: '선택 페이지를 PDF로 추출', split_each: '선택 페이지 각각 분할(ZIP)',
+    split_selected: '{total}페이지 중 {n}페이지 선택됨', split_none: '페이지를 하나 이상 선택하세요.',
+    split_each_need_two: '각각 분할하려면 페이지를 2개 이상 선택하세요.',
+    split_extracting: '{n}페이지로 PDF 만드는 중…', split_done: '{name} 다운로드 완료 · {pages}페이지 · {size}',
+    split_each_busy: '{n}페이지를 별도 PDF로 분할 중…', split_each_done: '{name} 다운로드 완료 · PDF {n}개 · {size}',
+    split_file_meta: '{pages}페이지 · {size}',
+    compress_title: 'PDF 압축·최적화',
+    compress_lead: '브라우저에서 PDF 용량을 줄입니다. 원하는 DPI와 품질로 페이지를 JPEG 이미지로 리샘플링하거나 메타데이터만 제거하세요. 결과가 원본보다 커지면 더 큰 파일을 주는 대신 안내해 드립니다.',
+    compress_drop_t: '압축할 PDF를 여기에 놓으세요', compress_drop_s: '또는 기기에서 PDF를 선택하세요 — 아무것도 업로드되지 않습니다.',
+    compress_choose: 'PDF 선택', compress_file_meta: '{pages}페이지 · 원본 {size}',
+    compress_mode_label: '방식', compress_mode_raster: '페이지를 JPEG로 리샘플링 + 메타데이터 제거', compress_mode_clean: '메타데이터만 제거(텍스트·벡터 유지)',
+    compress_dpi_label: '이미지 DPI', compress_quality_label: 'JPEG 품질',
+    compress_raster_note: '페이지가 이미지로 바뀌어 텍스트를 선택할 수 없게 됩니다. DPI와 품질이 낮을수록 파일이 작아집니다. 보내기 전에 결과를 확인하세요.',
+    compress_clean_note: '텍스트·링크·벡터 그래픽은 그대로 유지합니다. 문서 메타데이터(제목·작성자·주제·키워드)만 제거하고 파일을 다시 저장합니다.',
+    compress_run: '압축해 PDF 다운로드', compress_working: '{n}페이지 중 {i}페이지 압축 중…', compress_working_clean: '메타데이터를 정리하고 PDF를 다시 만드는 중…',
+    compress_done: '압축 완료: {from} → {to} ({percent}% 감소) · {pages}페이지 · {name} 다운로드됨',
+    compress_clean_done: '메타데이터 제거 완료: {from} → {to} ({percent}% 감소) · {pages}페이지 · {name} 다운로드됨',
+    compress_not_smaller: '이 PDF는 이미 최적화되어 있어 결과가 더 커집니다({from} → {to}). DPI/JPEG 품질을 낮추거나 “메타데이터만 제거”를 선택하거나 원본을 그대로 쓰세요.',
+    compress_anyway: '그대로 다운로드', compress_anyway_done: '더 큰 버전을 다운로드했습니다: {name} · {size}',
   },
   ja: {
     nav_how: '使い方', nav_why: 'SignLaneの理由', nav_pro: 'Pro', nav_faq: 'FAQ', nav_about: '概要', nav_privacy: 'プライバシー', nav_open: 'PDFを開く',
@@ -511,6 +595,48 @@ const I18N = {
     export_done: '{name} をダウンロード · {pages}ページ · {size}',
     export_done_redact: '{name} をダウンロード · {pages}ページ · {redacted}ページを{dpi} DPIで完全ラスタライズ · {size}',
     export_failed: '書き出し失敗: {msg}',
+    // --- PDF power tools: merge / split / compress ---
+    mode_sign: '記入・署名', mode_merge: 'PDF結合', mode_split: '分割・抽出', mode_compress: 'PDF圧縮', mode_free: '無料・ローカル',
+    page_count: '{n}ページ', move_up: '上へ移動', move_down: '下へ移動', remove_item: '削除',
+    merge_title: 'PDFファイルを結合',
+    merge_lead: '複数のPDFを1つの文書にまとめます。ドラッグまたは矢印で順番を並べ替えて、結合したPDFを1つダウンロード。すべてブラウザ内で処理されます。',
+    merge_drop_t: '結合するPDFをここにドロップ',
+    merge_drop_s: 'または端末からPDFファイルを2つ以上選択 — 何もアップロードされません。',
+    merge_choose: 'PDFファイルを選択', merge_add_more: 'PDFを追加', merge_list_title: '結合するファイル', merge_clear: 'リストをクリア',
+    merge_download: '結合してPDFをダウンロード', merge_busy: '結合中…',
+    merge_hint_min: '結合するにはPDFを2つ以上追加してください。',
+    merge_max: '一度に結合できるPDFは最大{n}件です。',
+    merge_ready: 'PDF {n}件・合計{pages}ページ — 結合できます。',
+    merge_merging: 'PDF {n}件を結合中…',
+    merge_done: 'PDF {n}件を{name}に結合 · {pages}ページ · {size}',
+    merge_skipped: '一部のファイルをスキップしました: {msg}',
+    split_title: 'PDFのページを分割・抽出',
+    split_lead: 'サムネイルをクリックするか「1-3, 5」のような範囲を入力してページを選びます。選んだページを1つの新しいPDFに抽出するか、ページごとのPDFに分割してZIPでダウンロードできます。',
+    split_drop_t: '分割するPDFをここにドロップ',
+    split_drop_s: 'または端末からPDFを選択 — ページはブラウザ内に残ります。',
+    split_choose: 'PDFを選択', split_range_label: '抽出するページ', split_range_ph: '例: 1-3, 5',
+    split_range_invalid: '「1-3, 5」のような形式でページ番号を入力してください(このPDFは{total}ページ)。',
+    split_select_all: 'すべて選択', split_select_none: '選択を解除',
+    split_tip: 'ページのサムネイルをクリックして選択できます。範囲入力とサムネイルは連動します。',
+    split_extract: '選択ページをPDFとして抽出', split_each: '選択ページを個別に分割(ZIP)',
+    split_selected: '{total}ページ中{n}ページ選択', split_none: 'ページを1つ以上選択してください。',
+    split_each_need_two: '個別に分割するには2ページ以上選択してください。',
+    split_extracting: '{n}ページからPDFを作成中…', split_done: '{name}をダウンロード · {pages}ページ · {size}',
+    split_each_busy: '{n}ページを別々のPDFに分割中…', split_each_done: '{name}をダウンロード · PDF {n}件 · {size}',
+    split_file_meta: '{pages}ページ · {size}',
+    compress_title: 'PDFを圧縮・最適化',
+    compress_lead: 'ブラウザ内でPDFの容量を減らします。選んだDPIと画質でページをJPEGとして再サンプリングするか、メタデータだけを削除します。結果が元より大きくなる場合は、大きいファイルを渡さずにお知らせします。',
+    compress_drop_t: '圧縮するPDFをここにドロップ', compress_drop_s: 'または端末からPDFを選択 — 何もアップロードされません。',
+    compress_choose: 'PDFを選択', compress_file_meta: '{pages}ページ · 元サイズ {size}',
+    compress_mode_label: '方法', compress_mode_raster: 'ページをJPEGに再サンプリング + メタデータ削除', compress_mode_clean: 'メタデータのみ削除(テキスト・ベクター維持)',
+    compress_dpi_label: '画像DPI', compress_quality_label: 'JPEG画質',
+    compress_raster_note: 'ページは画像になるため、テキストは選択できなくなります。DPIと画質を下げるほど小さくなります。送信前に結果を確認してください。',
+    compress_clean_note: 'テキスト・リンク・ベクターグラフィックはそのまま残します。文書メタデータ(タイトル・作成者・件名・キーワード)だけを削除して再保存します。',
+    compress_run: '圧縮してPDFをダウンロード', compress_working: '{n}ページ中{i}ページを圧縮中…', compress_working_clean: 'メタデータを整理してPDFを再作成中…',
+    compress_done: '圧縮完了: {from} → {to} ({percent}%削減) · {pages}ページ · {name}をダウンロード',
+    compress_clean_done: 'メタデータ削除完了: {from} → {to} ({percent}%削減) · {pages}ページ · {name}をダウンロード',
+    compress_not_smaller: 'このPDFはすでに最適化されています — 結果は元より大きくなります({from} → {to})。DPI/JPEG画質を下げるか、「メタデータのみ削除」を選ぶか、元のファイルをお使いください。',
+    compress_anyway: 'そのままダウンロード', compress_anyway_done: '大きいバージョンをダウンロードしました: {name} · {size}',
   },
   es: {
     nav_how: 'Cómo funciona', nav_why: 'Por qué SignLane', nav_pro: 'Pro', nav_faq: 'FAQ', nav_about: 'Acerca de', nav_privacy: 'Privacidad', nav_open: 'Abrir un PDF',
@@ -667,6 +793,48 @@ const I18N = {
     export_done: 'Descargado {name} · {pages} páginas · {size}',
     export_done_redact: 'Descargado {name} · {pages} páginas · {redacted} página(s) rasterizada(s) permanentemente a {dpi} DPI · {size}',
     export_failed: 'Error al exportar: {msg}',
+    // --- PDF power tools: merge / split / compress ---
+    mode_sign: 'Rellenar y firmar', mode_merge: 'Unir PDF', mode_split: 'Dividir / Extraer', mode_compress: 'Comprimir PDF', mode_free: 'Gratis · Local',
+    page_count: '{n} páginas', move_up: 'Subir', move_down: 'Bajar', remove_item: 'Quitar',
+    merge_title: 'Unir archivos PDF',
+    merge_lead: 'Combina varios PDF en un solo documento. Arrastra o usa las flechas para reordenar y descarga un único PDF unido: 100 % en tu navegador.',
+    merge_drop_t: 'Suelta PDF aquí para unirlos',
+    merge_drop_s: 'o elige dos o más archivos PDF de tu dispositivo; nada se sube a un servidor.',
+    merge_choose: 'Elegir archivos PDF', merge_add_more: 'Añadir más PDF', merge_list_title: 'Archivos para unir', merge_clear: 'Vaciar lista',
+    merge_download: 'Unir y descargar PDF', merge_busy: 'Uniendo…',
+    merge_hint_min: 'Añade al menos 2 PDF para unir.',
+    merge_max: 'Se pueden unir hasta {n} PDF a la vez.',
+    merge_ready: '{n} PDF · {pages} páginas en total — listo para unir.',
+    merge_merging: 'Uniendo {n} PDF…',
+    merge_done: 'Unidos {n} PDF en {name} · {pages} páginas · {size}',
+    merge_skipped: 'Se omitieron algunos archivos: {msg}',
+    split_title: 'Dividir o extraer páginas de PDF',
+    split_lead: 'Elige páginas haciendo clic en las miniaturas o escribiendo un rango como 1-3, 5. Extráelas a un nuevo PDF o divide cada página seleccionada en su propio archivo (ZIP).',
+    split_drop_t: 'Suelta un PDF aquí para dividirlo',
+    split_drop_s: 'o elige un PDF de tu dispositivo; las páginas se quedan en tu navegador.',
+    split_choose: 'Elegir PDF', split_range_label: 'Páginas a extraer', split_range_ph: 'p. ej. 1-3, 5',
+    split_range_invalid: 'Introduce números de página como 1-3, 5 (este PDF tiene {total} páginas).',
+    split_select_all: 'Seleccionar todo', split_select_none: 'Quitar selección',
+    split_tip: 'Haz clic en las miniaturas para activar o desactivar páginas. El cuadro de rango y las miniaturas se mantienen sincronizados.',
+    split_extract: 'Extraer páginas seleccionadas a PDF', split_each: 'Dividir cada página seleccionada (ZIP)',
+    split_selected: '{n} de {total} páginas seleccionadas', split_none: 'Selecciona al menos una página.',
+    split_each_need_two: 'Selecciona al menos 2 páginas para dividirlas en PDF separados.',
+    split_extracting: 'Creando PDF con {n} página(s)…', split_done: 'Descargado {name} · {pages} página(s) · {size}',
+    split_each_busy: 'Dividiendo {n} páginas en PDF separados…', split_each_done: 'Descargado {name} · {n} PDF separados · {size}',
+    split_file_meta: '{pages} páginas · {size}',
+    compress_title: 'Comprimir y optimizar PDF',
+    compress_lead: 'Reduce el tamaño del PDF en tu navegador. Vuelve a muestrear páginas como JPEG con la resolución y calidad que elijas, o elimina solo los metadatos. Si el resultado no es más pequeño, SignLane te lo indica en lugar de darte un archivo más grande.',
+    compress_drop_t: 'Suelta un PDF aquí para comprimirlo', compress_drop_s: 'o elige un PDF de tu dispositivo; nada se sube a un servidor.',
+    compress_choose: 'Elegir PDF', compress_file_meta: '{pages} páginas · {size} original',
+    compress_mode_label: 'Método', compress_mode_raster: 'Volver a muestrear páginas como JPEG + quitar metadatos', compress_mode_clean: 'Quitar solo metadatos (conservar texto y vectores)',
+    compress_dpi_label: 'DPI de imagen', compress_quality_label: 'Calidad JPEG',
+    compress_raster_note: 'Las páginas se convierten en imágenes, así que el texto ya no se podrá seleccionar. Menos DPI y calidad reducen más el tamaño; revisa el resultado antes de enviarlo.',
+    compress_clean_note: 'Conserva texto, enlaces y gráficos vectoriales. Solo se eliminan los metadatos del documento (título, autor, asunto, palabras clave) y se reconstruye el archivo.',
+    compress_run: 'Comprimir y descargar PDF', compress_working: 'Comprimiendo página {i}/{n}…', compress_working_clean: 'Limpiando metadatos y reconstruyendo el PDF…',
+    compress_done: 'Comprimido: {from} → {to} ({percent}% menos) · {pages} páginas · descargado {name}',
+    compress_clean_done: 'Metadatos eliminados: {from} → {to} ({percent}% menos) · {pages} páginas · descargado {name}',
+    compress_not_smaller: 'Este PDF ya está bien optimizado: el resultado sería más grande ({from} → {to}). Prueba una DPI/calidad JPEG más baja, elige «Quitar solo metadatos» o conserva tu original.',
+    compress_anyway: 'Descargar de todos modos', compress_anyway_done: 'Descargada la versión más grande: {name} · {size}',
   },
   de: {
     nav_how: 'Funktionsweise', nav_why: 'Warum SignLane', nav_pro: 'Pro', nav_faq: 'FAQ', nav_about: 'Über uns', nav_privacy: 'Datenschutz', nav_open: 'PDF öffnen',
@@ -823,6 +991,48 @@ const I18N = {
     export_done: '{name} heruntergeladen · {pages} Seiten · {size}',
     export_done_redact: '{name} heruntergeladen · {pages} Seiten · {redacted} Seite(n) dauerhaft mit {dpi} DPI gerastert · {size}',
     export_failed: 'Export fehlgeschlagen: {msg}',
+    // --- PDF power tools: merge / split / compress ---
+    mode_sign: 'Ausfüllen & signieren', mode_merge: 'PDF zusammenführen', mode_split: 'Teilen / Extrahieren', mode_compress: 'PDF komprimieren', mode_free: 'Kostenlos · Lokal',
+    page_count: '{n} Seiten', move_up: 'Nach oben', move_down: 'Nach unten', remove_item: 'Entfernen',
+    merge_title: 'PDF-Dateien zusammenführen',
+    merge_lead: 'Mehrere PDFs zu einem Dokument verbinden. Per Drag & Drop oder mit den Pfeilen sortieren und ein zusammengeführtes PDF herunterladen — zu 100 % im Browser.',
+    merge_drop_t: 'PDFs hier ablegen, um sie zusammenzuführen',
+    merge_drop_s: 'oder zwei oder mehr PDF-Dateien vom Gerät wählen — nichts wird hochgeladen.',
+    merge_choose: 'PDF-Dateien wählen', merge_add_more: 'Weitere PDFs hinzufügen', merge_list_title: 'Dateien zum Zusammenführen', merge_clear: 'Liste leeren',
+    merge_download: 'Zusammenführen & PDF herunterladen', merge_busy: 'Wird zusammengeführt…',
+    merge_hint_min: 'Füge mindestens 2 PDFs hinzu.',
+    merge_max: 'Es können bis zu {n} PDFs auf einmal zusammengeführt werden.',
+    merge_ready: '{n} PDFs · {pages} Seiten insgesamt — bereit zum Zusammenführen.',
+    merge_merging: '{n} PDFs werden zusammengeführt…',
+    merge_done: '{n} PDFs in {name} zusammengeführt · {pages} Seiten · {size}',
+    merge_skipped: 'Einige Dateien wurden übersprungen: {msg}',
+    split_title: 'PDF-Seiten teilen oder extrahieren',
+    split_lead: 'Seiten per Klick auf Miniaturen oder durch Eingabe eines Bereichs wie 1-3, 5 wählen. Als ein neues PDF extrahieren oder jede gewählte Seite in eine eigene Datei teilen (ZIP).',
+    split_drop_t: 'PDF hier ablegen, um sie zu teilen',
+    split_drop_s: 'oder ein PDF vom Gerät wählen — die Seiten bleiben im Browser.',
+    split_choose: 'PDF wählen', split_range_label: 'Zu extrahierende Seiten', split_range_ph: 'z. B. 1-3, 5',
+    split_range_invalid: 'Seitenzahlen wie 1-3, 5 eingeben (dieses PDF hat {total} Seiten).',
+    split_select_all: 'Alle auswählen', split_select_none: 'Auswahl aufheben',
+    split_tip: 'Seitenminiaturen anklicken, um Seiten umzuschalten. Bereichsfeld und Miniaturen bleiben synchron.',
+    split_extract: 'Gewählte Seiten als PDF extrahieren', split_each: 'Jede gewählte Seite einzeln teilen (ZIP)',
+    split_selected: '{n} von {total} Seiten ausgewählt', split_none: 'Mindestens eine Seite auswählen.',
+    split_each_need_two: 'Mindestens 2 Seiten auswählen, um sie in separate PDFs zu teilen.',
+    split_extracting: 'PDF aus {n} Seite(n) wird erstellt…', split_done: '{name} heruntergeladen · {pages} Seite(n) · {size}',
+    split_each_busy: '{n} Seiten werden in separate PDFs geteilt…', split_each_done: '{name} heruntergeladen · {n} separate PDFs · {size}',
+    split_file_meta: '{pages} Seiten · {size}',
+    compress_title: 'PDF komprimieren & optimieren',
+    compress_lead: 'PDF-Größe im Browser reduzieren. Seiten mit gewähltem DPI und gewählter Qualität als JPEG neu abtasten oder nur Metadaten entfernen. Ist das Ergebnis nicht kleiner, sagt SignLane es Ihnen, statt eine größere Datei zu liefern.',
+    compress_drop_t: 'PDF hier ablegen, um sie zu komprimieren', compress_drop_s: 'oder ein PDF vom Gerät wählen — nichts wird hochgeladen.',
+    compress_choose: 'PDF wählen', compress_file_meta: '{pages} Seiten · {size} Original',
+    compress_mode_label: 'Methode', compress_mode_raster: 'Seiten als JPEG neu abtasten + Metadaten entfernen', compress_mode_clean: 'Nur Metadaten entfernen (Text & Vektoren behalten)',
+    compress_dpi_label: 'Bild-DPI', compress_quality_label: 'JPEG-Qualität',
+    compress_raster_note: 'Seiten werden zu Bildern, Text ist danach nicht mehr auswählbar. Niedrigere DPI und Qualität machen die Datei kleiner; Ergebnis vor dem Versenden prüfen.',
+    compress_clean_note: 'Text, Links und Vektorgrafiken bleiben erhalten. Nur Dokument-Metadaten (Titel, Autor, Betreff, Schlagwörter) werden entfernt und die Datei neu geschrieben.',
+    compress_run: 'Komprimieren & PDF herunterladen', compress_working: 'Seite {i}/{n} wird komprimiert…', compress_working_clean: 'Metadaten werden bereinigt und PDF neu erstellt…',
+    compress_done: 'Komprimiert: {from} → {to} ({percent}% kleiner) · {pages} Seiten · {name} heruntergeladen',
+    compress_clean_done: 'Metadaten entfernt: {from} → {to} ({percent}% kleiner) · {pages} Seiten · {name} heruntergeladen',
+    compress_not_smaller: 'Dieses PDF ist bereits gut optimiert — das Ergebnis wäre größer ({from} → {to}). Niedrigere DPI/JPEG-Qualität versuchen, „Nur Metadaten entfernen“ wählen oder das Original behalten.',
+    compress_anyway: 'Trotzdem herunterladen', compress_anyway_done: 'Größere Version heruntergeladen: {name} · {size}',
   },
 };
 
@@ -834,6 +1044,7 @@ const SUPPORTED_LANGS = ['en', 'ko', 'ja', 'es', 'de'];
 
 const S = {
   lang: 'en',
+  toolMode: 'sign',
   bytes: null,
   fileName: '',
   fileSize: 0,
@@ -883,6 +1094,16 @@ const batch = {
   seq: 1,
 };
 
+/* PDF power tools: Merge, Split / Extract, Compress. Everything stays in the browser. */
+const TOOL_MODES = ['sign', 'merge', 'split', 'compress'];
+const MERGE_MAX_FILES = 30;
+const mergeState = { items: [], seq: 1, busy: false, dragId: null };
+const splitState = {
+  bytes: null, fileName: '', fileSize: 0, pages: [], total: 0, selected: new Set(),
+  pdfjsDoc: null, libDoc: null, busy: false, gen: 0,
+};
+const compressState = { bytes: null, fileName: '', fileSize: 0, pages: 0, busy: false, lastResult: null };
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -907,6 +1128,16 @@ function cacheEls() {
     'proModal', 'proModalClose', 'proModalTitle', 'proGateNote', 'modalBuyBtn', 'modalActivate',
     'licenseKeyInput', 'btnActivate', 'licenseStatus', 'modalActive', 'modalActiveKey', 'btnDeactivate',
     'proState', 'proBuyBtn', 'proActivateBtn',
+    'pdfModeTabs', 'modeTabSign', 'modeTabMerge', 'modeTabSplit', 'modeTabCompress',
+    'panelSign', 'panelMerge', 'panelSplit', 'panelCompress',
+    'mergeDropzone', 'mergeChooseBtn', 'mergeInput', 'mergeError', 'mergeQueueWrap', 'mergeCount',
+    'mergeAddMore', 'mergeClear', 'mergeList', 'mergeDownload', 'mergeStatus',
+    'splitDropzone', 'splitChooseBtn', 'splitInput', 'splitError', 'splitWorkspace', 'splitFileName',
+    'splitFileMeta', 'splitClose', 'splitRange', 'splitSelectAll', 'splitSelectNone', 'splitExtractBtn',
+    'splitEachBtn', 'splitStatus', 'splitGrid',
+    'compressDropzone', 'compressChooseBtn', 'compressInput', 'compressError', 'compressWorkspace',
+    'compressFileName', 'compressFileMeta', 'compressClose', 'compressMode', 'compressDpi',
+    'compressQuality', 'compressHint', 'compressRun', 'compressDownloadAnyway', 'compressStatus',
   ];
   ids.forEach(id => { els[id] = document.getElementById(id); });
 }
@@ -1012,6 +1243,15 @@ function setLang(lang) {
   if (S.elements.some(e => e.kind === 'date')) {
     // Dates stamped earlier keep their text; only new stamps use the new locale.
   }
+  // Re-render dynamic labels in the merge / split / compress tools.
+  if (els.mergeList && mergeState.items.length) renderMergeList();
+  if (els.splitGrid && splitState.pages.length) {
+    updateSplitUI();
+    if (splitState.selected.size && els.splitStatus && !els.splitStatus.classList.contains('is-success') && !els.splitStatus.classList.contains('is-error')) {
+      setModeStatus(els.splitStatus, t('split_selected', { n: splitState.selected.size, total: splitState.total }));
+    }
+  }
+  if (els.compressHint) updateCompressUI(false);
 }
 
 /* ====================================================================== */
@@ -3574,6 +3814,664 @@ async function exportPdf() {
 }
 
 /* ====================================================================== */
+/*  PDF power tools: mode tabs, Merge, Split / Extract, Compress          */
+/* ====================================================================== */
+
+function getInitialToolMode() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const q = (params.get('mode') || params.get('tool') || '').toLowerCase();
+    if (q === 'merge' || q === 'split' || q === 'compress') return q;
+    if (q === 'sign' || q === 'fill' || q === 'fill-sign') return 'sign';
+    const hash = String(location.hash || '').replace(/^#/, '').toLowerCase();
+    if (hash === 'merge' || hash === 'split' || hash === 'compress') return hash;
+  } catch (_) { /* ignore */ }
+  return 'sign';
+}
+
+function setToolMode(mode, opts = {}) {
+  if (!TOOL_MODES.includes(mode)) mode = 'sign';
+  S.toolMode = mode;
+  $$('.pdf-mode-tab').forEach(btn => {
+    const on = btn.dataset.mode === mode;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    btn.tabIndex = on ? 0 : -1;
+  });
+  $$('.mode-panel').forEach(panel => {
+    panel.hidden = panel.dataset.modePanel !== mode;
+  });
+  if (mode !== 'sign') {
+    if (S.activeTool) disarmTool();
+    if (els.batchPanel && !els.batchPanel.hidden) closeBatchPanel();
+  }
+  if (!opts.initial) track('tool_mode_switch', { mode });
+}
+
+function isPdfFile(file) {
+  if (!file) return false;
+  return (file.type === 'application/pdf') || /\.pdf$/i.test(file.name || '');
+}
+
+function pdfErrorMessage(err) {
+  const msg = String((err && err.message) || err || '');
+  return /encrypt|password/i.test(msg) ? t('error_encrypted') : t('error_broken');
+}
+
+function showInlineError(el, msg) {
+  if (!el) return;
+  if (msg) { el.textContent = msg; el.hidden = false; }
+  else { el.textContent = ''; el.hidden = true; }
+}
+
+function setModeStatus(el, msg, kind) {
+  if (!el) return;
+  el.textContent = msg || '';
+  el.classList.toggle('is-error', kind === 'error');
+  el.classList.toggle('is-warning', kind === 'warning');
+  el.classList.toggle('is-success', kind === 'success');
+}
+
+function safeFileBase(name, fallback = 'document') {
+  const base = String(name || '').replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '-').trim();
+  return base || fallback;
+}
+
+function clearPdfMetadata(doc, creator) {
+  const now = new Date();
+  const safe = (fn) => { try { fn(); } catch (_) { /* ignore */ } };
+  safe(() => doc.setTitle(''));
+  safe(() => doc.setAuthor(''));
+  safe(() => doc.setSubject(''));
+  safe(() => doc.setKeywords([]));
+  safe(() => doc.setCreator(creator || 'SignLane — local PDF tools'));
+  safe(() => doc.setProducer('SignLane (browser-local)'));
+  safe(() => doc.setCreationDate(now));
+  safe(() => doc.setModificationDate(now));
+  safe(() => doc.catalog.delete(PDFName.of('Metadata')));
+}
+
+/* ---------- Merge PDF ---------- */
+
+function updateMergeUI() {
+  if (!els.mergeQueueWrap) return;
+  const n = mergeState.items.length;
+  if (!n) {
+    els.mergeQueueWrap.hidden = true;
+    els.mergeDropzone.hidden = false;
+    if (els.mergeDownload) els.mergeDownload.disabled = true;
+    return;
+  }
+  els.mergeDropzone.hidden = true;
+  els.mergeQueueWrap.hidden = false;
+  const totalPages = mergeState.items.reduce((sum, it) => sum + it.pages, 0);
+  if (els.mergeCount) els.mergeCount.textContent = `${n} · ${t('page_count', { n: totalPages })}`;
+  if (els.mergeDownload) {
+    els.mergeDownload.disabled = mergeState.busy || n < 2;
+    els.mergeDownload.textContent = mergeState.busy ? t('merge_busy') : t('merge_download');
+  }
+  if (els.mergeAddMore) els.mergeAddMore.disabled = mergeState.busy;
+  if (els.mergeClear) els.mergeClear.disabled = mergeState.busy;
+  if (!mergeState.busy && n < 2) setModeStatus(els.mergeStatus, t('merge_hint_min'));
+}
+
+function renderMergeList() {
+  if (!els.mergeList) return;
+  const busy = mergeState.busy;
+  els.mergeList.innerHTML = mergeState.items.map((it, idx) => {
+    const id = Number(it.id);
+    return `<div class="merge-item" data-id="${id}" draggable="${busy ? 'false' : 'true'}">
+      <span class="merge-handle" aria-hidden="true">⋮⋮</span>
+      <span class="merge-index">${idx + 1}</span>
+      <div class="merge-info"><strong title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</strong><span>${escapeHtml(t('page_count', { n: it.pages }))} · ${escapeHtml(formatBytes(it.size))}</span></div>
+      <div class="merge-item-actions">
+        <button type="button" class="icon-btn" data-merge-act="up" data-id="${id}" title="${escapeHtml(t('move_up'))}" aria-label="${escapeHtml(t('move_up'))}" ${idx === 0 || busy ? 'disabled' : ''}>↑</button>
+        <button type="button" class="icon-btn" data-merge-act="down" data-id="${id}" title="${escapeHtml(t('move_down'))}" aria-label="${escapeHtml(t('move_down'))}" ${idx === mergeState.items.length - 1 || busy ? 'disabled' : ''}>↓</button>
+        <button type="button" class="icon-btn" data-merge-act="remove" data-id="${id}" title="${escapeHtml(t('remove_item'))}" aria-label="${escapeHtml(t('remove_item'))}" ${busy ? 'disabled' : ''}>✕</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateMergeUI();
+}
+
+function setMergeReadyStatus() {
+  const n = mergeState.items.length;
+  const pages = mergeState.items.reduce((sum, it) => sum + it.pages, 0);
+  if (n >= 2) setModeStatus(els.mergeStatus, t('merge_ready', { n, pages }));
+  else if (n === 1) setModeStatus(els.mergeStatus, t('merge_hint_min'));
+  else setModeStatus(els.mergeStatus, '');
+}
+
+async function addMergeFiles(fileList) {
+  let files = Array.from(fileList || []);
+  if (!files.length) return;
+  showInlineError(els.mergeError, '');
+  const room = MERGE_MAX_FILES - mergeState.items.length;
+  if (files.length > room) {
+    showInlineError(els.mergeError, t('merge_max', { n: MERGE_MAX_FILES }));
+    files = files.slice(0, Math.max(0, room));
+  }
+  const skipped = [];
+  for (const file of files) {
+    if (!file) continue;
+    if (file.size === 0) { skipped.push(`${file.name}: ${t('error_empty')}`); continue; }
+    if (file.size > MAX_FILE_BYTES) { skipped.push(`${file.name}: ${t('error_too_big')}`); continue; }
+    if (!isPdfFile(file)) { skipped.push(`${file.name}: ${t('error_not_pdf')}`); continue; }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const doc = await PDFDocument.load(bytes.slice(), { updateMetadata: false });
+      const pages = doc.getPageCount();
+      if (!pages) throw new Error('broken');
+      mergeState.items.push({ id: mergeState.seq++, name: file.name || 'document.pdf', size: bytes.length, bytes, pages });
+    } catch (err) {
+      skipped.push(`${file.name}: ${pdfErrorMessage(err)}`);
+    }
+  }
+  if (skipped.length) showInlineError(els.mergeError, t('merge_skipped', { msg: skipped.join(' · ') }));
+  renderMergeList();
+  setMergeReadyStatus();
+}
+
+function moveMergeItem(id, dir) {
+  if (mergeState.busy) return;
+  const idx = mergeState.items.findIndex(it => it.id === id);
+  const to = idx + dir;
+  if (idx < 0 || to < 0 || to >= mergeState.items.length) return;
+  [mergeState.items[idx], mergeState.items[to]] = [mergeState.items[to], mergeState.items[idx]];
+  renderMergeList();
+  setMergeReadyStatus();
+}
+
+function removeMergeItem(id) {
+  if (mergeState.busy) return;
+  mergeState.items = mergeState.items.filter(it => it.id !== id);
+  showInlineError(els.mergeError, '');
+  renderMergeList();
+  setMergeReadyStatus();
+}
+
+function clearMergeList() {
+  if (mergeState.busy) return;
+  mergeState.items = [];
+  showInlineError(els.mergeError, '');
+  setModeStatus(els.mergeStatus, '');
+  renderMergeList();
+}
+
+function moveMergeIdTo(targetId) {
+  const fromId = mergeState.dragId;
+  mergeState.dragId = null;
+  if (fromId == null || fromId === targetId) return;
+  const from = mergeState.items.findIndex(it => it.id === fromId);
+  const to = mergeState.items.findIndex(it => it.id === targetId);
+  if (from < 0 || to < 0) return;
+  const [it] = mergeState.items.splice(from, 1);
+  mergeState.items.splice(to, 0, it);
+  renderMergeList();
+  setMergeReadyStatus();
+}
+
+async function mergeAndDownload() {
+  if (mergeState.busy) return;
+  if (mergeState.items.length < 2) { showInlineError(els.mergeError, t('merge_hint_min')); return; }
+  mergeState.busy = true;
+  showInlineError(els.mergeError, '');
+  setModeStatus(els.mergeStatus, t('merge_merging', { n: mergeState.items.length }));
+  renderMergeList();
+  try {
+    const outDoc = await PDFDocument.create();
+    let totalPages = 0;
+    for (const it of mergeState.items) {
+      const src = await PDFDocument.load(it.bytes.slice(), { updateMetadata: false });
+      const copied = await outDoc.copyPages(src, src.getPageIndices());
+      for (const page of copied) outDoc.addPage(page);
+      totalPages += copied.length;
+    }
+    clearPdfMetadata(outDoc, 'SignLane — local PDF merger');
+    outDoc.setTitle('Merged PDF');
+    const outBytes = await outDoc.save({ useObjectStreams: true });
+    const outName = `${safeFileBase(mergeState.items[0].name, 'merged')}-merged.pdf`;
+    triggerDownload(new Blob([outBytes], { type: 'application/pdf' }), outName);
+    const msg = t('merge_done', { n: mergeState.items.length, name: outName, pages: totalPages, size: formatBytes(outBytes.length) });
+    setModeStatus(els.mergeStatus, msg, 'success');
+    showToast(msg);
+    track('pdf_merged', { files: mergeState.items.length, pages: totalPages, bytes: outBytes.length });
+    window.__signlaneLastMerge = { name: outName, bytes: outBytes.length, pages: totalPages };
+  } catch (err) {
+    console.warn('merge failed', err);
+    const msg = t('export_failed', { msg: (err && err.message) ? err.message : String(err) });
+    showInlineError(els.mergeError, msg);
+    setModeStatus(els.mergeStatus, msg, 'error');
+    track('pdf_merged', { result: 'error' });
+  } finally {
+    mergeState.busy = false;
+    renderMergeList();
+  }
+}
+
+/* ---------- Split / Extract PDF ---------- */
+
+function pageRangesString(zeroBased) {
+  const nums = Array.from(zeroBased).map(i => i + 1).sort((a, b) => a - b);
+  if (!nums.length) return '';
+  const parts = [];
+  let start = nums[0], prev = nums[0];
+  for (let k = 1; k <= nums.length; k++) {
+    const cur = nums[k];
+    if (k < nums.length && cur === prev + 1) { prev = cur; continue; }
+    parts.push(start === prev ? String(start) : `${start}-${prev}`);
+    if (k < nums.length) { start = cur; prev = cur; }
+  }
+  return parts.join(', ');
+}
+
+function parseSplitRange(str, total) {
+  const raw = String(str || '').trim();
+  if (!raw) return { indices: [], error: '' };
+  const tokens = raw.split(/[,\s]+/).filter(Boolean);
+  const set = new Set();
+  for (const tok of tokens) {
+    let m = tok.match(/^(\d+)$/);
+    if (m) {
+      const n = Number(m[1]);
+      if (n < 1 || n > total) return { indices: [], error: 'range' };
+      set.add(n - 1);
+      continue;
+    }
+    m = tok.match(/^(\d+)\s*[-–—]\s*(\d+)$/);
+    if (m) {
+      let a = Number(m[1]), b = Number(m[2]);
+      if (a > b) [a, b] = [b, a];
+      if (a < 1 || b > total) return { indices: [], error: 'range' };
+      for (let n = a; n <= b; n++) set.add(n - 1);
+      continue;
+    }
+    return { indices: [], error: 'range' };
+  }
+  return { indices: Array.from(set).sort((a, b) => a - b), error: '' };
+}
+
+function updateSplitUI() {
+  if (!els.splitExtractBtn) return;
+  const n = splitState.selected.size;
+  els.splitExtractBtn.disabled = splitState.busy || n < 1;
+  els.splitEachBtn.disabled = splitState.busy || n < 2;
+  els.splitSelectAll.disabled = splitState.busy || splitState.total < 1;
+  els.splitSelectNone.disabled = splitState.busy || n < 1;
+  if (els.splitRange) els.splitRange.disabled = splitState.busy;
+  $$('.split-thumb', els.splitGrid).forEach(btn => {
+    const i = Number(btn.dataset.splitPage);
+    const on = splitState.selected.has(i);
+    btn.classList.toggle('is-selected', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', `${t('ann_page', { n: i + 1 })}${on ? ' ✓' : ''}`);
+  });
+}
+
+function setSplitSelection(indices, opts = {}) {
+  const clean = Array.from(new Set(indices))
+    .filter(i => Number.isInteger(i) && i >= 0 && i < splitState.total)
+    .sort((a, b) => a - b);
+  splitState.selected = new Set(clean);
+  if (opts.syncInput !== false && els.splitRange) els.splitRange.value = pageRangesString(clean);
+  if (!opts.keepStatus) {
+    setModeStatus(els.splitStatus, clean.length ? t('split_selected', { n: clean.length, total: splitState.total }) : '');
+  }
+  updateSplitUI();
+}
+
+function buildSplitGrid() {
+  if (!els.splitGrid) return;
+  els.splitGrid.dataset.rendered = '';
+  els.splitGrid.innerHTML = splitState.pages.map((_, i) => `
+    <button type="button" class="split-thumb" data-split-page="${i}" aria-pressed="false" aria-label="${escapeHtml(t('ann_page', { n: i + 1 }))}">
+      <canvas data-split-canvas="${i}"></canvas>
+      <span class="split-thumb-foot"><span>${i + 1}</span><span class="split-check" aria-hidden="true">✓</span></span>
+    </button>`).join('');
+}
+
+async function renderSplitThumbnails(gen) {
+  const doc = splitState.pdfjsDoc;
+  if (!doc) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  for (let i = 0; i < splitState.pages.length; i++) {
+    if (gen !== splitState.gen) return;
+    try {
+      const proxy = await doc.getPage(i + 1);
+      const vp1 = proxy.getViewport({ scale: 1 });
+      const scale = (168 * dpr) / vp1.width;
+      const vp = proxy.getViewport({ scale });
+      const canvas = els.splitGrid.querySelector(`canvas[data-split-canvas="${i}"]`);
+      if (!canvas) continue;
+      canvas.width = Math.max(1, Math.round(vp.width));
+      canvas.height = Math.max(1, Math.round(vp.height));
+      canvas.style.aspectRatio = `${vp1.width} / ${vp1.height}`;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await proxy.render({ canvasContext: ctx, viewport: vp }).promise;
+      await new Promise(r => setTimeout(r, 0));
+    } catch (err) {
+      console.warn('split thumbnail failed', i, err);
+    }
+  }
+  if (gen === splitState.gen) els.splitGrid.dataset.rendered = '1';
+}
+
+async function closeSplitFile() {
+  splitState.gen++;
+  const oldDoc = splitState.pdfjsDoc;
+  splitState.bytes = null; splitState.fileName = ''; splitState.fileSize = 0;
+  splitState.pages = []; splitState.total = 0; splitState.selected = new Set();
+  splitState.pdfjsDoc = null; splitState.libDoc = null; splitState.busy = false;
+  if (els.splitGrid) { els.splitGrid.innerHTML = ''; els.splitGrid.dataset.rendered = ''; }
+  if (els.splitRange) els.splitRange.value = '';
+  if (els.splitWorkspace) els.splitWorkspace.hidden = true;
+  if (els.splitDropzone) els.splitDropzone.hidden = false;
+  if (els.splitError) showInlineError(els.splitError, '');
+  if (els.splitStatus) setModeStatus(els.splitStatus, '');
+  if (oldDoc) { try { await oldDoc.destroy(); } catch (_) { /* ignore */ } }
+}
+
+async function loadSplitFile(file) {
+  showInlineError(els.splitError, '');
+  if (!file) return;
+  if (file.size === 0) { showInlineError(els.splitError, t('error_empty')); return; }
+  if (file.size > MAX_FILE_BYTES) { showInlineError(els.splitError, t('error_too_big')); return; }
+  if (!isPdfFile(file)) { showInlineError(els.splitError, t('error_not_pdf')); return; }
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let libDoc;
+    try {
+      libDoc = await PDFDocument.load(bytes.slice(), { updateMetadata: false });
+    } catch (err) {
+      throw new Error(/encrypt|password/i.test(String((err && err.message) || err)) ? 'encrypted' : 'broken');
+    }
+    let pdfjsDoc;
+    try {
+      pdfjsDoc = await pdfjsLib.getDocument({ data: bytes.slice(), verbosity: 0 }).promise;
+    } catch (_) {
+      throw new Error('broken');
+    }
+    const total = pdfjsDoc.numPages;
+    if (!total) { try { await pdfjsDoc.destroy(); } catch (_) { /* ignore */ } throw new Error('broken'); }
+    const oldDoc = splitState.pdfjsDoc;
+    splitState.gen++;
+    const gen = splitState.gen;
+    splitState.bytes = bytes;
+    splitState.fileName = file.name || 'document.pdf';
+    splitState.fileSize = bytes.length;
+    splitState.libDoc = libDoc;
+    splitState.pdfjsDoc = pdfjsDoc;
+    splitState.total = total;
+    splitState.pages = Array.from({ length: total }, (_, i) => ({ index: i }));
+    splitState.selected = new Set();
+    splitState.busy = false;
+    if (oldDoc) { try { await oldDoc.destroy(); } catch (_) { /* ignore */ } }
+    els.splitDropzone.hidden = true;
+    els.splitWorkspace.hidden = false;
+    if (els.splitFileName) els.splitFileName.textContent = splitState.fileName;
+    if (els.splitFileMeta) els.splitFileMeta.textContent = t('split_file_meta', { pages: total, size: formatBytes(bytes.length) });
+    if (els.splitRange) els.splitRange.value = '';
+    setModeStatus(els.splitStatus, '');
+    buildSplitGrid();
+    updateSplitUI();
+    await renderSplitThumbnails(gen);
+  } catch (err) {
+    const key = (err && err.message === 'encrypted') ? 'error_encrypted' : 'error_broken';
+    showInlineError(els.splitError, t(key));
+  }
+}
+
+async function makeSubsetPdf(srcDoc, indices) {
+  const out = await PDFDocument.create();
+  const copied = await out.copyPages(srcDoc, indices);
+  for (const page of copied) out.addPage(page);
+  clearPdfMetadata(out, 'SignLane — local PDF split & extract');
+  out.setTitle('Extracted PDF');
+  return out.save({ useObjectStreams: true });
+}
+
+async function extractSplitPdf() {
+  if (splitState.busy || !splitState.bytes) return;
+  const indices = Array.from(splitState.selected).sort((a, b) => a - b);
+  if (!indices.length) { setModeStatus(els.splitStatus, t('split_none'), 'error'); return; }
+  splitState.busy = true;
+  updateSplitUI();
+  setModeStatus(els.splitStatus, t('split_extracting', { n: indices.length }));
+  try {
+    const src = await PDFDocument.load(splitState.bytes.slice(), { updateMetadata: false });
+    const outBytes = await makeSubsetPdf(src, indices);
+    const outName = `${safeFileBase(splitState.fileName)}-extracted.pdf`;
+    triggerDownload(new Blob([outBytes], { type: 'application/pdf' }), outName);
+    const msg = t('split_done', { name: outName, pages: indices.length, size: formatBytes(outBytes.length) });
+    setModeStatus(els.splitStatus, msg, 'success');
+    showToast(msg);
+    track('pdf_split', { mode: 'extract', source_pages: splitState.total, pages: indices.length, bytes: outBytes.length });
+    window.__signlaneLastSplit = { name: outName, pages: indices.length, bytes: outBytes.length, mode: 'extract' };
+  } catch (err) {
+    console.warn('split extract failed', err);
+    const msg = t('export_failed', { msg: (err && err.message) ? err.message : String(err) });
+    setModeStatus(els.splitStatus, msg, 'error');
+    track('pdf_split', { mode: 'extract', result: 'error' });
+  } finally {
+    splitState.busy = false;
+    updateSplitUI();
+  }
+}
+
+async function splitEachSelected() {
+  if (splitState.busy || !splitState.bytes) return;
+  const indices = Array.from(splitState.selected).sort((a, b) => a - b);
+  if (indices.length < 2) { setModeStatus(els.splitStatus, t('split_each_need_two'), 'error'); return; }
+  splitState.busy = true;
+  updateSplitUI();
+  setModeStatus(els.splitStatus, t('split_each_busy', { n: indices.length }));
+  try {
+    const src = await PDFDocument.load(splitState.bytes.slice(), { updateMetadata: false });
+    const base = safeFileBase(splitState.fileName);
+    const entries = [];
+    for (const idx of indices) {
+      const data = await makeSubsetPdf(src, [idx]);
+      entries.push({ name: `${base}-page-${idx + 1}.pdf`, data });
+    }
+    const zipBytes = await buildZip(entries);
+    const zipName = `${base}-split.zip`;
+    triggerDownload(new Blob([zipBytes], { type: 'application/zip' }), zipName);
+    const msg = t('split_each_done', { name: zipName, n: entries.length, size: formatBytes(zipBytes.length) });
+    setModeStatus(els.splitStatus, msg, 'success');
+    showToast(msg);
+    track('pdf_split', { mode: 'separate', source_pages: splitState.total, pages: entries.length, files: entries.length, bytes: zipBytes.length });
+    window.__signlaneLastSplit = { name: zipName, pages: entries.length, bytes: zipBytes.length, mode: 'separate', files: entries.map(e => e.name) };
+  } catch (err) {
+    console.warn('split each failed', err);
+    const msg = t('export_failed', { msg: (err && err.message) ? err.message : String(err) });
+    setModeStatus(els.splitStatus, msg, 'error');
+    track('pdf_split', { mode: 'separate', result: 'error' });
+  } finally {
+    splitState.busy = false;
+    updateSplitUI();
+  }
+}
+
+/* ---------- Compress / Optimize PDF ---------- */
+
+function updateCompressUI(invalidate) {
+  if (!els.compressRun) return;
+  const raster = !els.compressMode || els.compressMode.value !== 'clean';
+  if (els.compressDpi) els.compressDpi.disabled = !raster || compressState.busy;
+  if (els.compressQuality) els.compressQuality.disabled = !raster || compressState.busy;
+  if (els.compressHint) els.compressHint.textContent = t(raster ? 'compress_raster_note' : 'compress_clean_note');
+  els.compressRun.disabled = compressState.busy || !compressState.bytes;
+  els.compressRun.textContent = compressState.busy ? t('download_busy') : t('compress_run');
+  if (els.compressMode) els.compressMode.disabled = compressState.busy;
+  if (invalidate) invalidateCompressResult(true);
+}
+
+function invalidateCompressResult(keepModeState) {
+  compressState.lastResult = null;
+  if (els.compressDownloadAnyway) els.compressDownloadAnyway.hidden = true;
+  if (els.compressStatus) setModeStatus(els.compressStatus, '');
+  if (!keepModeState && els.compressRun) updateCompressUI(false);
+}
+
+async function closeCompressFile() {
+  compressState.bytes = null; compressState.fileName = ''; compressState.fileSize = 0;
+  compressState.pages = 0; compressState.busy = false; compressState.lastResult = null;
+  if (els.compressWorkspace) els.compressWorkspace.hidden = true;
+  if (els.compressDropzone) els.compressDropzone.hidden = false;
+  if (els.compressError) showInlineError(els.compressError, '');
+  if (els.compressStatus) setModeStatus(els.compressStatus, '');
+  if (els.compressDownloadAnyway) els.compressDownloadAnyway.hidden = true;
+  if (els.compressMode) els.compressMode.value = 'raster';
+  if (els.compressDpi) els.compressDpi.value = '150';
+  if (els.compressQuality) els.compressQuality.value = '0.8';
+  updateCompressUI(false);
+}
+
+async function loadCompressFile(file) {
+  showInlineError(els.compressError, '');
+  if (!file) return;
+  if (file.size === 0) { showInlineError(els.compressError, t('error_empty')); return; }
+  if (file.size > MAX_FILE_BYTES) { showInlineError(els.compressError, t('error_too_big')); return; }
+  if (!isPdfFile(file)) { showInlineError(els.compressError, t('error_not_pdf')); return; }
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let libDoc;
+    try {
+      libDoc = await PDFDocument.load(bytes.slice(), { updateMetadata: false });
+    } catch (err) {
+      throw new Error(/encrypt|password/i.test(String((err && err.message) || err)) ? 'encrypted' : 'broken');
+    }
+    const pages = libDoc.getPageCount();
+    if (!pages) throw new Error('broken');
+    compressState.bytes = bytes;
+    compressState.fileName = file.name || 'document.pdf';
+    compressState.fileSize = bytes.length;
+    compressState.pages = pages;
+    compressState.busy = false;
+    compressState.lastResult = null;
+    els.compressDropzone.hidden = true;
+    els.compressWorkspace.hidden = false;
+    if (els.compressFileName) els.compressFileName.textContent = compressState.fileName;
+    if (els.compressFileMeta) els.compressFileMeta.textContent = t('compress_file_meta', { pages, size: formatBytes(bytes.length) });
+    if (els.compressMode) els.compressMode.value = 'raster';
+    if (els.compressDpi) els.compressDpi.value = '150';
+    if (els.compressQuality) els.compressQuality.value = '0.8';
+    if (els.compressDownloadAnyway) els.compressDownloadAnyway.hidden = true;
+    setModeStatus(els.compressStatus, '');
+    updateCompressUI(false);
+  } catch (err) {
+    const key = (err && err.message === 'encrypted') ? 'error_encrypted' : 'error_broken';
+    showInlineError(els.compressError, t(key));
+  }
+}
+
+async function compressMetadataOnly(bytes) {
+  const doc = await PDFDocument.load(bytes.slice(), { updateMetadata: false });
+  clearPdfMetadata(doc, 'SignLane — local PDF compressor');
+  return doc.save({ useObjectStreams: true });
+}
+
+async function compressRasterize(bytes, dpi, quality, onProgress) {
+  const doc = await pdfjsLib.getDocument({ data: bytes.slice(), verbosity: 0 }).promise;
+  const outDoc = await PDFDocument.create();
+  try {
+    const n = doc.numPages;
+    const maxDim = 4200;
+    for (let i = 0; i < n; i++) {
+      if (typeof onProgress === 'function') onProgress(i + 1, n);
+      await new Promise(r => setTimeout(r, 10));
+      const proxy = await doc.getPage(i + 1);
+      const vp1 = proxy.getViewport({ scale: 1 });
+      const scale = Math.min(dpi / 72, maxDim / Math.max(vp1.width, vp1.height));
+      const vp = proxy.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(vp.width));
+      canvas.height = Math.max(1, Math.round(vp.height));
+      const ctx = canvas.getContext('2d', { alpha: false });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await proxy.render({ canvasContext: ctx, viewport: vp }).promise;
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', quality));
+      if (!blob) throw new Error('JPEG encoding failed');
+      const jpg = new Uint8Array(await blob.arrayBuffer());
+      const img = await outDoc.embedJpg(jpg);
+      const page = outDoc.addPage([vp1.width, vp1.height]);
+      page.drawImage(img, { x: 0, y: 0, width: vp1.width, height: vp1.height });
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+    clearPdfMetadata(outDoc, 'SignLane — local PDF compressor');
+    return await outDoc.save({ useObjectStreams: true });
+  } finally {
+    try { await doc.destroy(); } catch (_) { /* ignore */ }
+  }
+}
+
+async function runCompressDownload() {
+  if (compressState.busy || !compressState.bytes) return;
+  const mode = els.compressMode ? els.compressMode.value : 'raster';
+  const dpi = Number(els.compressDpi ? els.compressDpi.value : 150) || 150;
+  const quality = Number(els.compressQuality ? els.compressQuality.value : 0.8) || 0.8;
+  compressState.busy = true;
+  compressState.lastResult = null;
+  if (els.compressDownloadAnyway) els.compressDownloadAnyway.hidden = true;
+  updateCompressUI(false);
+  setModeStatus(els.compressStatus, mode === 'clean' ? t('compress_working_clean') : t('compress_working', { i: 0, n: compressState.pages }));
+  try {
+    let outBytes;
+    if (mode === 'clean') {
+      outBytes = await compressMetadataOnly(compressState.bytes);
+    } else {
+      outBytes = await compressRasterize(compressState.bytes, dpi, quality, (i, n) => {
+        setModeStatus(els.compressStatus, t('compress_working', { i, n }));
+      });
+    }
+    const original = compressState.bytes.length;
+    const output = outBytes.length;
+    const smaller = output < original;
+    const percent = original > 0 ? Math.max(0, Math.round((1 - output / original) * 100)) : 0;
+    const outName = `${safeFileBase(compressState.fileName)}-compressed.pdf`;
+    compressState.lastResult = { bytes: outBytes, name: outName, original, output, smaller, percent, mode, dpi, quality };
+    if (smaller) {
+      triggerDownload(new Blob([outBytes], { type: 'application/pdf' }), outName);
+      const msg = t(mode === 'clean' ? 'compress_clean_done' : 'compress_done', {
+        from: formatBytes(original), to: formatBytes(output), percent, pages: compressState.pages, name: outName,
+      });
+      setModeStatus(els.compressStatus, msg, 'success');
+      showToast(msg);
+    } else {
+      const msg = t('compress_not_smaller', { from: formatBytes(original), to: formatBytes(output) });
+      setModeStatus(els.compressStatus, msg, 'warning');
+      if (els.compressDownloadAnyway) els.compressDownloadAnyway.hidden = false;
+    }
+    track('pdf_compressed', {
+      pages: compressState.pages, mode,
+      dpi: mode === 'raster' ? dpi : null,
+      quality: mode === 'raster' ? quality : null,
+      original_bytes: original, output_bytes: output, smaller, saved_percent: percent,
+    });
+    window.__signlaneLastCompress = { name: outName, original, output, smaller, pages: compressState.pages, bytes: output };
+  } catch (err) {
+    console.warn('compress failed', err);
+    const msg = t('export_failed', { msg: (err && err.message) ? err.message : String(err) });
+    setModeStatus(els.compressStatus, msg, 'error');
+    track('pdf_compressed', { result: 'error', mode });
+  } finally {
+    compressState.busy = false;
+    updateCompressUI(false);
+  }
+}
+
+function downloadCompressAnyway() {
+  const r = compressState.lastResult;
+  if (!r || !r.bytes) return;
+  triggerDownload(new Blob([r.bytes], { type: 'application/pdf' }), r.name);
+  setModeStatus(els.compressStatus, t('compress_anyway_done', { name: r.name, size: formatBytes(r.output) }), 'warning');
+}
+
+/* ====================================================================== */
 /*  Events & initialization                                               */
 /* ====================================================================== */
 
@@ -3606,7 +4504,7 @@ function bindEvents() {
   const prevent = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
   ['dragenter', 'dragover'].forEach(evName => {
     window.addEventListener(evName, (ev) => {
-      if (els.workspace.hidden === false) return;
+      if (S.toolMode !== 'sign' || els.workspace.hidden === false) return;
       if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return;
       prevent(ev);
       dz.classList.add('dragover');
@@ -3616,13 +4514,155 @@ function bindEvents() {
     if (ev.target === document || ev.relatedTarget === null) dz.classList.remove('dragover');
   });
   window.addEventListener('drop', (ev) => {
-    if (els.workspace.hidden === false) return;
+    if (S.toolMode !== 'sign' || els.workspace.hidden === false) return;
     if (!ev.dataTransfer) return;
     prevent(ev);
     dz.classList.remove('dragover');
     const f = ev.dataTransfer.files && ev.dataTransfer.files[0];
     if (f) handleFile(f);
   });
+
+  // PDF mode tabs: Fill & Sign / Merge / Split / Compress
+  $$('.pdf-mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => setToolMode(btn.dataset.mode));
+  });
+  if (els.pdfModeTabs) {
+    els.pdfModeTabs.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+      ev.preventDefault();
+      const order = TOOL_MODES;
+      const cur = order.indexOf(S.toolMode);
+      let next = cur;
+      if (ev.key === 'ArrowRight') next = (cur + 1) % order.length;
+      if (ev.key === 'ArrowLeft') next = (cur - 1 + order.length) % order.length;
+      if (ev.key === 'Home') next = 0;
+      if (ev.key === 'End') next = order.length - 1;
+      setToolMode(order[next]);
+      const tab = $(`.pdf-mode-tab[data-mode="${order[next]}"]`);
+      if (tab) tab.focus();
+    });
+  }
+
+  const bindLocalDrop = (zone, onFiles) => {
+    if (!zone) return;
+    ['dragenter', 'dragover'].forEach(evName => zone.addEventListener(evName, (ev) => {
+      if (!ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return;
+      ev.preventDefault(); ev.stopPropagation(); zone.classList.add('dragover');
+    }));
+    zone.addEventListener('dragleave', (ev) => {
+      if (!ev.relatedTarget || !zone.contains(ev.relatedTarget)) zone.classList.remove('dragover');
+    });
+    zone.addEventListener('drop', (ev) => {
+      ev.preventDefault(); ev.stopPropagation(); zone.classList.remove('dragover');
+      const files = ev.dataTransfer && ev.dataTransfer.files ? Array.from(ev.dataTransfer.files) : [];
+      if (files.length) onFiles(files);
+    });
+  };
+  bindLocalDrop(els.mergeDropzone, (files) => addMergeFiles(files));
+  bindLocalDrop(els.splitDropzone, (files) => { if (files[0]) loadSplitFile(files[0]); });
+  bindLocalDrop(els.compressDropzone, (files) => { if (files[0]) loadCompressFile(files[0]); });
+
+  // Merge PDF
+  if (els.mergeChooseBtn) els.mergeChooseBtn.addEventListener('click', () => els.mergeInput.click());
+  if (els.mergeAddMore) els.mergeAddMore.addEventListener('click', () => els.mergeInput.click());
+  if (els.mergeInput) els.mergeInput.addEventListener('change', async () => {
+    const files = Array.from(els.mergeInput.files || []);
+    els.mergeInput.value = '';
+    await addMergeFiles(files);
+  });
+  if (els.mergeClear) els.mergeClear.addEventListener('click', clearMergeList);
+  if (els.mergeDownload) els.mergeDownload.addEventListener('click', mergeAndDownload);
+  if (els.mergeList) {
+    els.mergeList.addEventListener('click', (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('[data-merge-act]') : null;
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      if (btn.dataset.mergeAct === 'up') moveMergeItem(id, -1);
+      else if (btn.dataset.mergeAct === 'down') moveMergeItem(id, 1);
+      else if (btn.dataset.mergeAct === 'remove') removeMergeItem(id);
+    });
+    els.mergeList.addEventListener('dragstart', (ev) => {
+      if (mergeState.busy) { ev.preventDefault(); return; }
+      const item = ev.target && ev.target.closest ? ev.target.closest('.merge-item') : null;
+      if (!item) return;
+      mergeState.dragId = Number(item.dataset.id);
+      item.classList.add('dragging');
+      try { ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', String(mergeState.dragId)); } catch (_) { /* ignore */ }
+    });
+    els.mergeList.addEventListener('dragover', (ev) => {
+      if (mergeState.dragId == null) return;
+      const item = ev.target && ev.target.closest ? ev.target.closest('.merge-item') : null;
+      if (!item) return;
+      ev.preventDefault();
+      try { ev.dataTransfer.dropEffect = 'move'; } catch (_) { /* ignore */ }
+      $$('.merge-item', els.mergeList).forEach(el => el.classList.toggle('drag-over', el === item && el.dataset.id !== String(mergeState.dragId)));
+    });
+    els.mergeList.addEventListener('drop', (ev) => {
+      if (mergeState.dragId == null) return;
+      const item = ev.target && ev.target.closest ? ev.target.closest('.merge-item') : null;
+      if (!item) return;
+      ev.preventDefault(); ev.stopPropagation();
+      moveMergeIdTo(Number(item.dataset.id));
+    });
+    els.mergeList.addEventListener('dragend', () => {
+      mergeState.dragId = null;
+      $$('.merge-item', els.mergeList).forEach(el => el.classList.remove('dragging', 'drag-over'));
+    });
+  }
+
+  // Split / Extract PDF
+  if (els.splitChooseBtn) els.splitChooseBtn.addEventListener('click', () => els.splitInput.click());
+  if (els.splitInput) els.splitInput.addEventListener('change', () => {
+    const f = els.splitInput.files && els.splitInput.files[0];
+    els.splitInput.value = '';
+    if (f) loadSplitFile(f);
+  });
+  if (els.splitClose) els.splitClose.addEventListener('click', closeSplitFile);
+  if (els.splitRange) {
+    els.splitRange.addEventListener('input', () => {
+      if (!splitState.bytes) return;
+      const parsed = parseSplitRange(els.splitRange.value, splitState.total);
+      if (parsed.error) {
+        splitState.selected = new Set();
+        updateSplitUI();
+        setModeStatus(els.splitStatus, t('split_range_invalid', { total: splitState.total }), 'error');
+        return;
+      }
+      setSplitSelection(parsed.indices, { syncInput: false });
+    });
+    els.splitRange.addEventListener('change', () => {
+      if (!splitState.bytes) return;
+      const parsed = parseSplitRange(els.splitRange.value, splitState.total);
+      if (!parsed.error) els.splitRange.value = pageRangesString(parsed.indices);
+    });
+  }
+  if (els.splitGrid) els.splitGrid.addEventListener('click', (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('.split-thumb') : null;
+    if (!btn) return;
+    const i = Number(btn.dataset.splitPage);
+    if (!Number.isInteger(i)) return;
+    const next = new Set(splitState.selected);
+    if (next.has(i)) next.delete(i); else next.add(i);
+    setSplitSelection(Array.from(next), { syncInput: true });
+  });
+  if (els.splitSelectAll) els.splitSelectAll.addEventListener('click', () => setSplitSelection(splitState.pages.map((_, i) => i), { syncInput: true }));
+  if (els.splitSelectNone) els.splitSelectNone.addEventListener('click', () => setSplitSelection([], { syncInput: true }));
+  if (els.splitExtractBtn) els.splitExtractBtn.addEventListener('click', extractSplitPdf);
+  if (els.splitEachBtn) els.splitEachBtn.addEventListener('click', splitEachSelected);
+
+  // Compress / Optimize PDF
+  if (els.compressChooseBtn) els.compressChooseBtn.addEventListener('click', () => els.compressInput.click());
+  if (els.compressInput) els.compressInput.addEventListener('change', () => {
+    const f = els.compressInput.files && els.compressInput.files[0];
+    els.compressInput.value = '';
+    if (f) loadCompressFile(f);
+  });
+  if (els.compressClose) els.compressClose.addEventListener('click', closeCompressFile);
+  if (els.compressMode) els.compressMode.addEventListener('change', () => updateCompressUI(true));
+  if (els.compressDpi) els.compressDpi.addEventListener('change', () => invalidateCompressResult(false));
+  if (els.compressQuality) els.compressQuality.addEventListener('change', () => invalidateCompressResult(false));
+  if (els.compressRun) els.compressRun.addEventListener('click', runCompressDownload);
+  if (els.compressDownloadAnyway) els.compressDownloadAnyway.addEventListener('click', downloadCompressAnyway);
 
   // Toolbar tools
   els.toolText.addEventListener('click', () => setTool('text'));
@@ -3791,9 +4831,18 @@ function init() {
   updateUndoBtn();
   updateFlattenUI();
   S.dpi = Number(els.dpiSelect?.value) || 200;
+  setToolMode(getInitialToolMode(), { initial: true });
+  updateMergeUI();
+  updateCompressUI(false);
   initPro();
   // Warm the body font in the background? No — lazy-load only when Korean text is used.
-  window.__signlane = { S, exportPdf, loadPdfBytes, pro: () => pro, batch, activateLicense, openProModal, closeProModal, processBatchAll, downloadBatchZip };
+  window.__signlane = {
+    S, exportPdf, loadPdfBytes, pro: () => pro, batch,
+    activateLicense, openProModal, closeProModal, processBatchAll, downloadBatchZip,
+    setToolMode, mergeState, splitState, compressState,
+    addMergeFiles, mergeAndDownload, loadSplitFile, extractSplitPdf, splitEachSelected,
+    loadCompressFile, runCompressDownload, parseSplitRange, pageRangesString,
+  };
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

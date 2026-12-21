@@ -10,11 +10,15 @@ Live: https://signlane.runlocaltools.com/
 - **Free placement tools** — Text, Check ✓, Date stamps anywhere on any page (flat PDFs included); move, resize, recolor, edit, undo.
 - **Signatures** — Draw with mouse/touch/stylus on a canvas pad, type in a handwriting font (Great Vibes / Nanum Pen Script), or generate initials from a name; place, drag and resize on any page. Optional local-only "remember on this device".
 - **True permanent redaction** — drag rectangles over sensitive areas. On export every redacted page is rasterized at 150/200/300 DPI (default 200) into a brand-new PDF containing only that image page, so the original text stream, fonts, links and annotations are not copied into the output and cannot be copied, searched or extracted.
+- **Merge PDF** — queue up to 30 PDFs, drag rows or use ↑/↓ to reorder, and merge them into one PDF (`<first-name>-merged.pdf`). 100% browser-local with pdf-lib.
+- **Split / Extract PDF** — type a range like `1-3, 5` or click page thumbnails (kept in sync) to extract pages into one new PDF (`<name>-extracted.pdf`), or split each selected page into its own PDF and download a ZIP (`<name>-split.zip`).
+- **Compress / Optimize PDF** — resample pages as JPEG at a chosen DPI (200/150/120/96) and quality (90–50%) and strip metadata, or remove metadata only while keeping text/vectors. If the result would be larger than the original, the UI warns and does not auto-download the bigger file (with an explicit download-anyway option).
 - **Export** — immediate download (`<name>-signlane.pdf`). Form flattening optional (always on when a redaction is applied); non-redacted pages keep vector text and fonts.
 - **SignLane Pro ($9 one-time, Gumroad)** — batch queue for multiple PDFs with one ZIP download, 300 DPI redaction, unlimited saved signatures on the device, Gumroad license key verification (`api.gumroad.com/v2/licenses/verify`, key verified in the browser and kept in `localStorage.signlane_pro_license`). Free tool stays free and unlimited (150/200 DPI redaction, 1 saved signature).
 - **Multilingual UI** — English (default), 한국어, 日本語, Español, Deutsch (`?lang=ko` also works).
 - **Privacy** — documents never leave the browser. No accounts, no cookies of our own. Google Analytics 4 (`G-2BGCGD3G3T`) loads with Google Consent Mode v2 (all signals denied by default) and runs only after the visitor accepts analytics cookies in the bottom banner (`assets/consent.js`, `localStorage.signlane_consent`, footer "Cookie settings"). The only other optional third-party call is the Gumroad license check when a Pro key is activated.
-- **Long-tail pages** — `sign-pdf.html`, `fill-pdf-form.html`, `redact-pdf.html`, `docusign-alternative.html`, `free-pdf-signer-no-upload.html` (canonical/OG/hreflang/JSON-LD on `https://signlane.runlocaltools.com/`).
+- **Long-tail pages** — `sign-pdf.html`, `fill-pdf-form.html`, `redact-pdf.html`, `merge-pdf.html`, `split-pdf.html`, `compress-pdf.html`, `docusign-alternative.html`, `free-pdf-signer-no-upload.html` (canonical/OG/hreflang/JSON-LD on `https://signlane.runlocaltools.com/`). Each footer also links the RunLocalTools hub and sister tools.
+- **GA4 events for the new tools** — `pdf_merged`, `pdf_split` (modes `extract` / `separate`), `pdf_compressed` (mode, DPI, quality, original/output bytes, smaller, saved_percent) via `track()`.
 
 ## Stack
 
@@ -32,7 +36,7 @@ See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 ```
 site/
 ├── index.html            # landing + full tool UI (5 languages)
-├── sign-pdf.html, fill-pdf-form.html, redact-pdf.html, docusign-alternative.html, free-pdf-signer-no-upload.html
+├── sign-pdf.html, fill-pdf-form.html, redact-pdf.html, merge-pdf.html, split-pdf.html, compress-pdf.html, docusign-alternative.html, free-pdf-signer-no-upload.html
 ├── faq.html / about.html / privacy.html / 404.html
 ├── assets/
 │   ├── app.js            # whole application (ES module): tool + Pro license + batch/ZIP
@@ -43,7 +47,7 @@ site/
 │   └── vendor/           # pdf-lib, fontkit, pdf.js, fonts (+ OFL texts)
 └── tests/
     ├── make_fixtures.py  # generates the synthetic sample PDFs
-    ├── fixtures/         # sample-form.pdf (AcroForm), sample-plain.pdf (flat), sample-rotated.pdf (/Rotate 90)
+    ├── fixtures/         # sample-form.pdf (AcroForm), sample-plain.pdf (flat), sample-rotated.pdf (/Rotate 90), sample-pages5.pdf, sample-heavy.pdf
     ├── e2e.py            # local headless-Chromium E2E (all features + PDF re-parse)
     └── test_live.py      # live E2E against GitHub Pages
 ```
@@ -59,7 +63,7 @@ python3 tests/e2e.py                  # local E2E
 python3 tests/test_live.py            # live E2E (after deploy)
 ```
 
-The E2E loads real synthetic PDFs in headless Chromium, fills AcroForm fields (including Korean text), adds text/check/date, draws and types signatures, creates initials, draws redaction rectangles, exports, then re-parses the downloaded PDF with PyMuPDF to verify: field values and added text are present, redacted pages contain no extractable text at all and show solid black pixels in the redaction area, non-redacted pages keep their text layer, and no upload request ever occurs.
+The E2E loads real synthetic PDFs in headless Chromium, fills AcroForm fields (including Korean text), adds text/check/date, draws and types signatures, creates initials, draws redaction rectangles, merges/reorders PDFs, extracts and splits pages by range and thumbnail, compresses an image-heavy PDF and checks the not-smaller warning, exports, then re-parses the downloaded PDFs/ZIPs with PyMuPDF and pypdf to verify page counts, text, redaction rasterization, compressed size and metadata — and that no upload request ever occurs.
 
 ## Deploy (GitHub Pages)
 
