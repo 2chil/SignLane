@@ -3,15 +3,37 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('signlane_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-2BGCGD3G3T');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2BGCGD3G3T"></script>
 <title>Privacy Policy — SignLane</title>
-<meta name="description" content="SignLane privacy policy: your PDFs are processed locally in your browser and never uploaded. No accounts, no cookies, no analytics, no tracking." />
+<meta name="description" content="SignLane privacy policy: your PDFs are processed locally in your browser and never uploaded. No accounts. Google Analytics runs only after you accept analytics cookies; Gumroad only handles Pro licenses." />
 <link rel="canonical" href="https://signlane.runlocaltools.com/privacy.html" />
+<link rel="alternate" hreflang="en" href="https://signlane.runlocaltools.com/privacy.html" />
+<link rel="alternate" hreflang="x-default" href="https://signlane.runlocaltools.com/privacy.html" />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#070b16" />
 <meta property="og:site_name" content="SignLane" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SignLane Privacy Policy" />
-<meta property="og:description" content="Your PDFs never leave your device. No accounts, no cookies, no analytics." />
+<meta property="og:description" content="Your PDFs never leave your device. No accounts. Analytics only with your consent." />
 <meta property="og:url" content="https://signlane.runlocaltools.com/privacy.html" />
 <meta property="og:image" content="https://signlane.runlocaltools.com/assets/og-image.png" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -31,44 +53,69 @@
 <main class="doc">
   <div class="container-narrow">
     <h1>Privacy Policy</h1>
-    <p class="doc-lead">Last updated: 21 December 2026</p>
+    <p class="doc-lead">Last updated: 22 December 2026</p>
 
     <div class="card" style="margin-bottom: 24px;">
-      <strong>Short version:</strong> SignLane processes your PDF entirely inside your browser. Your documents, their names and their contents are never sent to us or to anyone else. We run no accounts, no cookies, no analytics and no advertising scripts.
+      <strong>Short version:</strong> SignLane processes your PDF entirely inside your browser. Your documents, their names and their contents are never sent to us or to anyone else. There are no accounts. Google Analytics runs only if you accept analytics cookies, and a Gumroad license check happens only when you activate a Pro key.
     </div>
 
     <h2>1. Your documents</h2>
-    <p>When you choose or drop a PDF, the file is read directly into your browser’s memory. Filling fields, adding text, check marks, dates and signatures, redaction rasterization and the final download all happen on your device using JavaScript and Canvas. No part of your document — including its name, metadata or content — is transmitted to a server. There is no upload endpoint.</p>
+    <p>When you choose or drop a PDF, the file is read directly into your browser’s memory. Filling fields, adding text, check marks, dates and signatures, redaction rasterization, batch signing and the final download all happen on your device using JavaScript and Canvas. No part of your document — including its name, metadata or content — is transmitted to a server. There is no upload endpoint.</p>
 
     <h2>2. Network requests</h2>
-    <p>This site is hosted on GitHub Pages. Opening the page loads its static files (HTML, CSS, JavaScript, open-source libraries and fonts) from the same site. No third-party CDN, font service, analytics service or advertising network is contacted. The only other request the tool may make is to fetch the built-in sample PDF when you click “Try a sample form”.</p>
+    <p>This site is hosted on GitHub Pages. Opening the page loads its static files (HTML, CSS, JavaScript, open-source libraries and fonts, and the built-in sample PDF when you click “Try a sample form”) from the same site. Other requests are limited to:</p>
+    <ul>
+      <li><strong>Google Analytics 4</strong> (Google LLC) — loaded with Google Consent Mode v2; analytics storage stays denied until you press “Accept” in the cookie banner. See section 4.</li>
+      <li><strong>Gumroad</strong> (<code>api.gumroad.com</code>) — contacted only when you press “Activate license” to verify a SignLane Pro license key. The license key you paste is sent directly from your browser to Gumroad; it never passes through us. Clicking a “Buy” link opens Gumroad’s checkout in a new tab.</li>
+    </ul>
+    <p>No other third-party CDN, font service or advertising network is contacted, and no advertising scripts are loaded.</p>
 
     <h2>3. Local storage</h2>
-    <p>SignLane does not use cookies and stores nothing by default. The only optional storage is for saved signatures: if you tick “Remember this signature on this device”, the signature image is kept in your browser’s <code>localStorage</code> (key <code>signlane_signatures</code>) so you can reuse it later. It never leaves your device. You can remove a saved signature in the signature dialog, or clear your browser’s site data at any time. If advertising or analytics are added in the future, this policy will be updated and consent will be requested where required.</p>
+    <p>SignLane sets no cookies of its own and stores nothing by default. These <code>localStorage</code> keys may be written on your device, and never leave it:</p>
+    <table>
+      <tr><th>Key</th><th>What it holds</th><th>When it is written</th></tr>
+      <tr><td><code>signlane_consent</code></td><td>“granted” or “denied” — your cookie choice</td><td>When you press Accept or Decline in the cookie banner</td></tr>
+      <tr><td><code>signlane_signatures</code></td><td>Signature images you chose to remember (free plan: 1 slot; Pro: unlimited)</td><td>When you tick “Remember this signature on this device” (or create a signature from the Batch panel)</td></tr>
+      <tr><td><code>signlane_pro_license</code></td><td>Your Pro license key, the Gumroad product ID, the purchase email returned by Gumroad and activation timestamps</td><td>When you activate a Pro license key</td></tr>
+    </table>
+    <p>You can remove a saved signature in the signature dialog, deactivate Pro in the Pro dialog, or clear your browser’s site data at any time. Clearing site data removes all three keys.</p>
 
-    <h2>4. Exporting files</h2>
-    <p>The finished PDF is generated in your browser and saved directly to your device through your browser’s normal download mechanism. No copy is kept by us — there is nowhere for us to keep one.</p>
+    <h2 id="cookies">4. Cookies and Google Analytics (Consent Mode v2)</h2>
+    <p>With your consent, SignLane uses Google Analytics 4 (measurement ID <code>G-2BGCGD3G3T</code>) to count visits and understand which tools and pages are used. Google Consent Mode v2 is configured with <code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code> and <code>analytics_storage</code> all set to <strong>denied</strong> by default. Advertising signals stay denied and we do not run ads.</p>
+    <ul>
+      <li>On your first visit a banner asks you to <strong>Accept</strong> or <strong>Decline</strong> analytics cookies. Your choice is saved in <code>localStorage</code> under <code>signlane_consent</code> and sent to Google with <code>gtag('consent', 'update', …)</code>.</li>
+      <li>If you decline, analytics storage stays denied: Google Analytics does not set or read analytics cookies on this site. Google may still receive a limited, cookieless signal when permitted by your browser settings.</li>
+      <li>You can change your choice at any time with the <strong>Cookie settings</strong> button in the footer of every page, which reopens the banner.</li>
+    </ul>
+    <p><strong>What is measured:</strong> pages viewed (including the URL) and interaction events such as <code>pdf_loaded</code> (page count, form-field count), <code>signature_placed</code> (signature type), <code>redaction_applied</code>, <code>pdf_exported</code> (page count, redacted-page count, DPI), <code>pro_cta_click</code>, <code>pro_gate_click</code>, <code>pro_activate</code> (result only), <code>batch_start</code>, <code>batch_complete</code> and <code>zip_download</code>. <strong>Never measured:</strong> PDF contents or file names, field values, signature images, license keys, or the bytes of any document. Event parameters are counts, booleans and fixed labels only.</p>
+    <p>When analytics storage is granted, Google may set cookies such as <code>_ga</code> and <code>_ga_…</code>, which contain a randomly generated client ID and are used by Google LLC as described in Google’s privacy policy. See <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a> and <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from sites that use its services</a>.</p>
 
-    <h2>5. PDFs with redactions</h2>
+    <h2>5. SignLane Pro and Gumroad</h2>
+    <p>SignLane Pro is sold by Gumroad, Inc. as a one-time $9 lifetime license. When you buy, your payment and account details are handled by Gumroad under its own privacy policy; we never receive your card details. When you activate a license key on this site, your browser sends the key and the SignLane product ID to <code>api.gumroad.com/v2/licenses/verify</code> so Gumroad can confirm the purchase, and the purchase email returned by Gumroad is stored locally with the license. A periodic re-check (at most once every 7 days, and only when you activate or open the site with an active license) confirms the license is still valid. No license check is made if you never activate a key.</p>
+
+    <h2>6. Exporting files</h2>
+    <p>The finished PDF or ZIP archive is generated in your browser and saved directly to your device through your browser’s normal download mechanism. No copy is kept by us — there is nowhere for us to keep one.</p>
+
+    <h2>7. PDFs with redactions</h2>
     <p>When you export with redactions, pages containing a redaction are rebuilt as high-resolution images in a new PDF that does not include the original text stream, fonts, links or annotations of those pages. Pages without redactions keep their vector content, and form fields are flattened into the page by default (this can be turned off unless a redaction is present).</p>
 
-    <h2>6. Hosting</h2>
+    <h2>8. Hosting</h2>
     <p>The static site is served by GitHub Pages (GitHub, Inc.). Like any web host, GitHub may record standard technical request logs (such as IP address, browser type and the requested page) when you load the page. Those logs concern the page request itself and never contain your document. See GitHub’s privacy statement for details.</p>
 
-    <h2>7. Children</h2>
+    <h2>9. Children</h2>
     <p>SignLane is a general-purpose document utility and is not directed to children under 13.</p>
 
-    <h2>8. Changes</h2>
+    <h2>10. Changes</h2>
     <p>If this policy changes, the “Last updated” date above will change. Material changes will be described on this page.</p>
 
-    <h2>9. Contact</h2>
+    <h2>11. Contact</h2>
     <p>This is an independent project. Questions or feedback can be sent through the project’s <a href="https://github.com/2chil/SignLane/issues" rel="noopener">GitHub repository</a>.</p>
   </div>
 </main>
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <div><strong>SignLane</strong> · 100% in your browser. No uploads, no accounts, no tracking.</div>
+    <div><strong>SignLane</strong> · 100% in your browser. No uploads, no accounts. Analytics only with your consent.</div>
     <div class="footer-links"><a href="index.html#tool">Open a PDF</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a></div>
   </div>
 </footer>
@@ -76,5 +123,6 @@
   var nt = document.getElementById('navToggle'), sn = document.getElementById('siteNav');
   if (nt) nt.addEventListener('click', function () { var o = sn.classList.toggle('open'); nt.setAttribute('aria-expanded', o ? 'true' : 'false'); });
 </script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

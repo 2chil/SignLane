@@ -20,6 +20,7 @@ Run:
     python3 tests/test_live.py
 """
 import asyncio
+import json
 import math
 import pathlib
 import re
@@ -50,7 +51,26 @@ EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct
 TODAY_EN = f"{EN_MONTHS[NOW.month - 1]} {NOW.day}, {NOW.year}"
 
 ALLOWED_HOSTS = {"signlane.runlocaltools.com"}
+GA_SUFFIXES = ("google-analytics.com", "analytics.google.com", "googletagmanager.com")
+GUMROAD_VERIFY_URL = "https://api.gumroad.com/v2/licenses/verify"
+GUMROAD_PRODUCT_URL = "https://2chil.gumroad.com/l/signlane-pro"
+LONGT_TAIL = ["sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html", "free-pdf-signer-no-upload.html"]
 results = []
+
+
+def is_ga_host(host):
+    return any(host == sfx or host.endswith("." + sfx) for sfx in GA_SUFFIXES)
+
+
+async def stub_ga(context):
+    async def handler(route):
+        if "googletagmanager.com" in route.request.url:
+            await route.fulfill(status=200, content_type="application/javascript", body="/* GA stub for live test audit */")
+        else:
+            await route.fulfill(status=204, content_type="text/plain", body="")
+    await context.route("https://www.googletagmanager.com/**", handler)
+    await context.route("https://*.google-analytics.com/**", handler)
+    await context.route("https://*.analytics.google.com/**", handler)
 
 
 def check(name, ok, detail=""):
@@ -86,19 +106,27 @@ def new_bucket():
 
 def audit_network(bucket, label):
     reqs = bucket["requests"]
-    methods = sorted(set(r["method"] for r in reqs))
-    hosts = sorted(set(urlparse(r["url"]).hostname or "" for r in reqs))
-    bodies = [r["url"] for r in reqs if r["body"]]
+    def host_of(r):
+        return urlparse(r["url"]).hostname or ""
+    verify = [r for r in reqs if host_of(r) == "api.gumroad.com"]
+    doc_reqs = [r for r in reqs if not is_ga_host(host_of(r)) and host_of(r) != "api.gumroad.com"]
+    methods = sorted(set(r["method"] for r in doc_reqs))
+    hosts = sorted(set(host_of(r) for r in doc_reqs))
+    bodies = [r["url"] for r in doc_reqs if r["body"]]
     leaked = []
-    for r in reqs:
+    for r in doc_reqs:
         low = r["url"].lower()
         for token in ("sample-form.pdf", "sample-plain.pdf"):
             if token in low and "/assets/samples/" not in low:
                 leaked.append(r["url"])
-    check(f"live {label}: every request is GET (0 uploads)", methods == ["GET"], str(methods))
-    check(f"live {label}: no request carried a body", not bodies, str(bodies[:3]))
-    check(f"live {label}: only signlane.runlocaltools.com contacted", set(hosts) <= ALLOWED_HOSTS, str(hosts))
+    check(f"live {label}: every document request is GET (0 uploads)", methods == ["GET"], str(methods))
+    check(f"live {label}: no document request carried a body", not bodies, str(bodies[:3]))
+    check(f"live {label}: only signlane.runlocaltools.com contacted for documents", set(hosts) <= ALLOWED_HOSTS, str(hosts))
     check(f"live {label}: no uploaded file name in request URLs", not leaked, str(leaked[:3]))
+    if verify:
+        check(f"live {label}: Gumroad verify called only via the mocked POST endpoint",
+              all(r["method"] == "POST" and r["url"].split("?")[0] == GUMROAD_VERIFY_URL and "license_key=" in (r["body"] or "") for r in verify),
+              f"{len(verify)} calls")
     check(f"live {label}: zero page errors", not bucket["page_errors"], str(bucket["page_errors"][:2]))
     check(f"live {label}: zero console errors", not bucket["console_errors"], str(bucket["console_errors"][:2]))
     check(f"live {label}: zero failed requests", not bucket["failed"], str(bucket["failed"][:2]))
@@ -199,7 +227,9 @@ async def main():
                  "assets/vendor/pdf-lib.min.js", "assets/vendor/fontkit.umd.min.js",
                  "assets/vendor/fonts/GreatVibes-Regular.ttf", "assets/vendor/fonts/NanumPenScript-Regular.ttf",
                  "assets/vendor/fonts/NanumGothic-Regular.ttf",
-                 "assets/samples/sample-form.pdf", "assets/samples/sample-plain.pdf", "assets/samples/sample-rotated.pdf"]:
+                 "assets/samples/sample-form.pdf", "assets/samples/sample-plain.pdf", "assets/samples/sample-rotated.pdf",
+                 "assets/consent.js", "sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html",
+                 "free-pdf-signer-no-upload.html"]:
         try:
             code, body = fetch(path)
         except Exception as e:  # noqa
@@ -210,11 +240,27 @@ async def main():
     check("live HTML: canonical URL", 'rel="canonical" href="https://signlane.runlocaltools.com/"' in idx)
     check("live HTML: OG image points to live", "https://signlane.runlocaltools.com/assets/og-image.png" in idx)
     check("live HTML: WebApplication + FAQPage JSON-LD", '"@type": "WebApplication"' in idx and '"@type": "FAQPage"' in idx)
-    check("live HTML: no analytics/ad scripts", not re.search(r"googletagmanager|gtag\(|adsbygoogle|pagead|plausible|umami", idx))
-    check("live HTML: no external CDN links", not re.search(r'(src|href)="https?://(?!2chil\.github\.io|github\.com)', idx))
+    check("live HTML: Consent Mode v2 snippet (default denied) + GA4 ID + consent.js",
+          "gtag('consent', 'default'" in idx and "analytics_storage: 'denied'" in idx and "gtag('config', 'G-2BGCGD3G3T')" in idx
+          and 'assets/consent.js' in idx and idx.count("googletagmanager.com/gtag/js?id=G-2BGCGD3G3T") == 1)
+    check("live HTML: no ad/other third-party scripts", not re.search(r"adsbygoogle|pagead|plausible|umami", idx))
+    check("live HTML: no external CDN other than the GA tag",
+          not re.search(r'(src|href)="https?://(?!signlane\.runlocaltools\.com|2chil\.github\.io|github\.com|2chil\.gumroad\.com|www\.googletagmanager\.com)', idx))
     root = ET.fromstring(fetch("sitemap.xml")[1].decode("utf-8"))
     locs = [el.text for el in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    check("live sitemap has 4 live URLs", len(locs) == 4 and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs), str(locs))
+    check("live sitemap has 9 live URLs incl. 5 long-tail pages", len(locs) == 9 and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs)
+          and all(f"https://signlane.runlocaltools.com/{t}" in locs for t in LONGT_TAIL), str(locs))
+    for t in LONGT_TAIL:
+        html = fetch(t)[1].decode("utf-8", "ignore")
+        url = f"https://signlane.runlocaltools.com/{t}"
+        ok = (f'rel="canonical" href="{url}"' in html and f'hreflang="en" href="{url}"' in html and f'property="og:url" content="{url}"' in html
+              and "G-2BGCGD3G3T" in html and 'assets/consent.js' in html and 'href="index.html#tool"' in html)
+        check(f"live pSEO {t}: canonical/hreflang/og/GA/consent/CTA", ok)
+        m = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', html, re.S)
+        types = [g.get("@type") for g in json.loads(m.group(1)).get("@graph", [])] if m else []
+        check(f"live pSEO {t}: JSON-LD BreadcrumbList + FAQPage", "BreadcrumbList" in types and "FAQPage" in types, str(types))
+    priv = fetch("privacy.html")[1].decode("utf-8", "ignore")
+    check("live privacy has #cookies + GA4 + Gumroad + storage keys", 'id="cookies"' in priv and "G-2BGCGD3G3T" in priv and "Gumroad" in priv and "signlane_consent" in priv)
     check("live robots.txt points to sitemap", "https://signlane.runlocaltools.com/sitemap.xml" in fetch("robots.txt")[1].decode("utf-8"))
     faq = fetch("faq.html")[1].decode("utf-8", "ignore")
     check("live FAQ explains permanent redaction", "permanent redaction" in faq or "permanently" in faq.lower())
@@ -226,6 +272,7 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch()
         ctx = await browser.new_context(viewport={"width": 1440, "height": 1300}, timezone_id="Asia/Seoul", locale="en-US")
+        await stub_ga(ctx)
         page = await ctx.new_page()
         bucket = new_bucket()
         await attach_audit(page, bucket)
@@ -240,6 +287,21 @@ async def main():
         check("live: 4 trust chips", await page.locator(".trust-row .chip").count() == 4)
         check("live: app.js module loaded (window.__signlane)", await page.evaluate("!!window.__signlane"))
         check("live: dropzone visible", await page.locator("#dropzone").is_visible())
+        check("live: consent banner visible on first visit + footer Cookie settings injected",
+              await page.locator("#cookie-banner").is_visible() and await page.locator(".site-footer [data-cookie-settings]").count() == 1)
+        dl = await page.evaluate("window.dataLayer.map(a => Array.from(a))")
+        check("live: GA dataLayer starts with consent default (all denied), then js/config G-2BGCGD3G3T",
+              dl[0][0] == "consent" and dl[0][1] == "default" and dl[0][2].get("analytics_storage") == "denied" and dl[0][2].get("ad_storage") == "denied"
+              and any(a[0] == "config" and len(a) > 1 and a[1] == "G-2BGCGD3G3T" for a in dl), str(dl[:2])[:200])
+        check("live: Pro section shows Gumroad buy link ($9) and activate button",
+              await page.get_attribute("#proBuyBtn", "href") == GUMROAD_PRODUCT_URL and "$9" in (await page.inner_text("#proBuyBtn"))
+              and await page.locator("#proActivateBtn").is_visible())
+        check("live: 300 DPI option is labelled Pro for unlicensed visitors", "Pro" in (await page.locator('#dpiSelect option[value="300"]').inner_text()))
+        await page.click("#dropBatchBtn")
+        await page.wait_for_selector("#proModal:not([hidden])")
+        check("live: batch button gated for free visitors (Pro modal, batch panel hidden)",
+              not await page.is_visible("#batchPanel") and "ZIP" in (await page.inner_text("#proGateNote")))
+        await page.click("#proModalClose")
         await clean_shot(page, SHOTS / "live-landing.png")
 
         # ================= Live AcroForm flow =================
@@ -333,6 +395,12 @@ async def main():
         check("live output: outside redaction stays white", min(rgb_out) > 225, str(rgb_out))
         check("live output: form flattened (no fields left)", not pypdf.PdfReader(str(out_form)).get_fields())
         d.close()
+        evs = await page.evaluate("window.dataLayer.filter(a => a[0] === 'event').map(a => ({name: a[1], params: a[2] || {}}))")
+        ev_names = [e["name"] for e in evs]
+        check("live GA4: pdf_loaded / signature_placed / redaction_applied / pdf_exported events sent",
+              all(n in ev_names for n in ("pdf_loaded", "signature_placed", "redaction_applied", "pdf_exported")), str(ev_names))
+        check("live GA4: pdf_exported carries pages/redacted_pages/dpi",
+              any(e["name"] == "pdf_exported" and e["params"].get("redacted_pages") == 1 and e["params"].get("dpi") == 200 for e in evs), str([e for e in evs if e["name"] == "pdf_exported"])[:200])
 
         # ================= Live plain PDF flow =================
         print("\n[live: plain PDF → draw signature + initials + Korean text + redact]", flush=True)
@@ -418,7 +486,73 @@ async def main():
         cookies = await ctx.cookies()
         storage = await page.evaluate("() => ({l: Object.keys(localStorage), s: Object.keys(sessionStorage)})")
         check("live: no cookies", len(cookies) == 0, str(cookies))
-        check("live: no localStorage/sessionStorage keys", storage == {"l": [], "s": []}, str(storage))
+        check("live: no localStorage/sessionStorage keys before any choice", storage == {"l": [], "s": []}, str(storage))
+
+        # ================= Live Pro activation (Gumroad verify mocked) =================
+        print("\n[live: Pro activation, 300 DPI unlock, batch panel, deactivate]", flush=True)
+        async def handle_verify(route):
+            body = route.request.post_data or ""
+            await route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                "success": "TEST-VALID-KEY-1234" in body,
+                "purchase": {"product_id": "o0XGDH8KfjUzK1KFhDVjHA==", "license_key": "TEST-VALID-KEY-1234", "email": "buyer@example.com",
+                             "refunded": False, "chargebacked": False, "disputed": False},
+                "message": "That license does not exist for the provided product."}))
+        await ctx.route(GUMROAD_VERIFY_URL, handle_verify)
+        page_pro = await ctx.new_page()
+        bucket_pro = new_bucket()
+        await attach_audit(page_pro, bucket_pro)
+        await page_pro.goto(BASE, wait_until="load")
+        await page_pro.wait_for_function("() => !!window.__signlane", timeout=30000)
+        await page_pro.wait_for_timeout(250)
+        await page_pro.click("#proActivateBtn")
+        await page_pro.wait_for_selector("#proModal:not([hidden])")
+        await page_pro.fill("#licenseKeyInput", "TEST-VALID-KEY-1234")
+        await page_pro.click("#btnActivate")
+        await page_pro.wait_for_function("() => window.__signlane.pro().active === true", timeout=15000)
+        check("live: valid Gumroad key activates Pro on live site", await page_pro.evaluate("window.__signlane.pro().active") is True)
+        stored = await page_pro.evaluate("localStorage.getItem('signlane_pro_license')")
+        check("live: license stored in localStorage under signlane_pro_license", bool(stored) and "TEST-VALID-KEY-1234" in stored and "o0XGDH8KfjUzK1KFhDVjHA==" in stored)
+        await page_pro.click("#proModalClose")
+        check("live: Pro section active + 300 DPI option unlocked", "active" in (await page_pro.inner_text("#proState")).lower()
+              and (await page_pro.locator('#dpiSelect option[value="300"]').inner_text()).strip() == "300 DPI")
+        await page_pro.click("#dropBatchBtn")
+        await page_pro.wait_for_selector("#batchPanel:not([hidden])")
+        check("live: batch panel unlocked for Pro (app visible, locked hidden)",
+              await page_pro.evaluate("!document.getElementById('batchApp').hidden && document.getElementById('batchLocked').hidden"))
+        # deactivate clears the stored license again
+        await page_pro.click("#batchClose")
+        await page_pro.click("#proActivateBtn")
+        await page_pro.wait_for_selector("#proModal:not([hidden])")
+        await page_pro.click("#btnDeactivate")
+        check("live: deactivate removes the stored license and locks Pro again",
+              await page_pro.evaluate("window.__signlane.pro().active === false && localStorage.getItem('signlane_pro_license') === null && !document.body.classList.contains('pro-active')"))
+        await page_pro.click("#proModalClose")
+        audit_network(bucket_pro, "pro flow")
+        await page_pro.close()
+        await ctx.unroute(GUMROAD_VERIFY_URL)
+
+        # ================= Live consent choice (Accept -> granted, restored on reload) =================
+        print("\n[live: consent Accept / persistence]", flush=True)
+        ctx_c = await browser.new_context(viewport={"width": 1440, "height": 1000}, timezone_id="Asia/Seoul", locale="en-US")
+        await stub_ga(ctx_c)
+        page_c = await ctx_c.new_page()
+        bucket_c = new_bucket()
+        await attach_audit(page_c, bucket_c)
+        await page_c.goto(BASE, wait_until="load")
+        await page_c.wait_for_function("() => !!window.__signlane", timeout=30000)
+        await page_c.wait_for_timeout(250)
+        await page_c.click('#cookie-banner [data-consent-choice="granted"]')
+        await page_c.wait_for_timeout(400)
+        cs = await page_c.evaluate("({choice: localStorage.getItem('signlane_consent'), updates: window.dataLayer.filter(a => a[0] === 'consent' && a[1] === 'update').map(a => a[2])})")
+        check("live: Accept stores signlane_consent=granted and updates Consent Mode", cs["choice"] == "granted" and any((u or {}).get("analytics_storage") == "granted" for u in cs["updates"]), str(cs))
+        await page_c.reload(wait_until="load")
+        await page_c.wait_for_function("() => !!window.__signlane", timeout=30000)
+        await page_c.wait_for_timeout(250)
+        dl2 = await page_c.evaluate("window.dataLayer.map(a => Array.from(a))")
+        check("live: choice persists on reload (banner hidden, consent update granted before config)",
+              not await page_c.locator("#cookie-banner").is_visible() and dl2[1][0] == "consent" and dl2[1][1] == "update" and dl2[1][2].get("analytics_storage") == "granted")
+        audit_network(bucket_c, "consent flow")
+        await ctx_c.close()
 
         # ================= Korean UI on live =================
         print("\n[live: Korean UI]", flush=True)

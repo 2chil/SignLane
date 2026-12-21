@@ -3,9 +3,31 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('signlane_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-2BGCGD3G3T');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2BGCGD3G3T"></script>
 <title>SignLane — Fill, Sign &amp; Permanently Redact PDFs, 100% in Your Browser (No Upload)</title>
 <meta name="description" content="Fill out PDF forms, add text, checkmarks, dates and signatures, and permanently redact sensitive text in your browser. AcroForm auto-detection, drawn/typed signatures, true rasterized redaction. No upload, no sign-up, no daily limit. Free &amp; unlimited." />
 <link rel="canonical" href="https://signlane.runlocaltools.com/" />
+<link rel="alternate" hreflang="en" href="https://signlane.runlocaltools.com/" />
+<link rel="alternate" hreflang="x-default" href="https://signlane.runlocaltools.com/" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#070b16" />
 <meta property="og:site_name" content="SignLane" />
@@ -41,7 +63,7 @@
       "browserRequirements": "Modern browser with JavaScript modules and Canvas (Chrome, Edge, Firefox, Safari)",
       "offers": [
         { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
-        { "@type": "Offer", "name": "SignLane Pro — Lifetime License (planned)", "price": "9", "priceCurrency": "USD" }
+        { "@type": "Offer", "name": "SignLane Pro — Lifetime License", "price": "9", "priceCurrency": "USD", "url": "https://2chil.gumroad.com/l/signlane-pro" }
       ],
       "featureList": [
         "100% in-browser PDF filling, signing and redaction with pdf-lib and pdf.js — no file upload",
@@ -90,7 +112,7 @@
         {
           "@type": "Question",
           "name": "What is SignLane Pro?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Pro is a planned one-time $9 lifetime upgrade for heavier workflows: batch processing of multiple PDFs with a ZIP download, certificate-based digital signatures (.p12/.pfx, processed locally), ready-made form templates and 300 DPI batch redaction. It is not on sale yet — the free tool stays free and unlimited." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Pro is a one-time $9 lifetime license for heavier workflows: a batch queue for multiple PDFs with one ZIP download, 300 DPI redaction, and unlimited saved signatures on your device. One license key works on every browser and device you use. The free tool stays free and unlimited — filling, signing and 150/200 DPI redaction need no license." }
         }
       ]
     }
@@ -161,6 +183,7 @@
           <div class="drop-actions">
             <button type="button" class="btn-primary" id="chooseFileBtn" data-i18n="drop_choose">Choose PDF</button>
             <button type="button" class="btn-secondary" id="sampleBtn" data-i18n="drop_sample">Try a sample form</button>
+            <button type="button" class="btn-secondary pro-outline" id="dropBatchBtn"><span data-i18n="batch_btn">Batch</span> <span class="pro-pill" data-i18n="batch_badge">Pro</span></button>
           </div>
           <p class="drop-note"><span data-i18n="drop_note">100% processed on your device · No upload · No account</span><br /><span data-i18n="drop_limit">Up to 100 MB. Encrypted PDFs must be unlocked first.</span></p>
           <p class="error-msg" id="loadError" role="alert" hidden></p>
@@ -203,6 +226,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
                 <span data-i18n="tool_undo">Undo</span>
               </button>
+              <button type="button" class="tool-btn pro-tool" id="toolBatch" data-i18n-title="batch_title" title="Batch sign multiple PDFs (Pro)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M9 12h6M12 9v6"/></svg>
+                <span data-i18n="batch_btn">Batch</span><span class="pro-pill" data-i18n="batch_badge">Pro</span>
+              </button>
             </div>
             <div class="ws-actions">
               <label class="toggle-label" title="Flatten form fields">
@@ -214,7 +241,7 @@
                 <select id="dpiSelect">
                   <option value="150">150 DPI</option>
                   <option value="200" selected>200 DPI</option>
-                  <option value="300">300 DPI</option>
+                  <option value="300" data-i18n="dpi_300_pro">300 DPI (Pro)</option>
                 </select>
               </label>
               <button type="button" class="btn-primary" id="downloadBtn" data-i18n="download">Download PDF</button>
@@ -273,6 +300,82 @@
           </div>
 
           <div class="export-result" id="exportResult" role="status" hidden></div>
+        </div>
+
+        <!-- Batch queue (Pro) -->
+        <div class="batch-panel" id="batchPanel" hidden>
+          <div class="ws-toolbar batch-head">
+            <div class="ws-file batch-head-title"><span><span data-i18n="batch_title">Batch sign PDFs</span> <span class="pro-pill" data-i18n="batch_badge">Pro</span></span></div>
+            <div class="ws-actions">
+              <button type="button" class="btn-ghost" id="batchClose" title="Close batch">✕</button>
+            </div>
+          </div>
+          <div class="batch-body">
+            <p class="batch-lead" data-i18n="batch_lead">Queue several PDFs, stamp one signature on each and download them together as a single ZIP. Everything happens in your browser.</p>
+
+            <div class="batch-locked" id="batchLocked" hidden>
+              <h3 data-i18n="batch_locked_t">Batch signing is a Pro feature</h3>
+              <p data-i18n="batch_locked_d">Add many PDFs to one queue, place the same signature on each, flatten and download everything as a single ZIP.</p>
+              <div class="drop-actions">
+                <a class="btn-primary" href="https://2chil.gumroad.com/l/signlane-pro" target="_blank" rel="noopener" data-pro-buy="batch" data-i18n="pro_modal_buy">Buy on Gumroad — $9</a>
+                <button type="button" class="btn-secondary" id="batchActivate" data-i18n="pro_activate_btn">Already bought? Activate license</button>
+              </div>
+            </div>
+
+            <div class="batch-app" id="batchApp" hidden>
+              <div class="batch-controls">
+                <div class="batch-add-row">
+                  <input type="file" id="batchInput" accept="application/pdf,.pdf" multiple hidden />
+                  <button type="button" class="btn-primary" id="batchAddBtn" data-i18n="batch_add">Add PDFs</button>
+                  <span class="small" data-i18n="batch_add_hint">Choose one or more PDFs (up to 20). Nothing is uploaded.</span>
+                </div>
+
+                <div class="batch-sig-block">
+                  <h3 data-i18n="batch_signature">Signature</h3>
+                  <div class="batch-sig-list" id="batchSigList"></div>
+                  <p class="small" id="batchSigHint"></p>
+                  <button type="button" class="btn-ghost" id="batchSigNew" data-i18n="batch_sig_new">New signature…</button>
+                </div>
+
+                <div class="batch-options">
+                  <label class="batch-opt"><span data-i18n="batch_page">Page</span>
+                    <select id="batchPage">
+                      <option value="last" data-i18n="batch_page_last">Last page</option>
+                      <option value="first" data-i18n="batch_page_first">First page</option>
+                    </select>
+                  </label>
+                  <label class="batch-opt"><span data-i18n="batch_pos">Position</span>
+                    <select id="batchPos">
+                      <option value="br" data-i18n="batch_pos_br">Bottom right</option>
+                      <option value="bc" data-i18n="batch_pos_bc">Bottom center</option>
+                      <option value="bl" data-i18n="batch_pos_bl">Bottom left</option>
+                      <option value="tr" data-i18n="batch_pos_tr">Top right</option>
+                    </select>
+                  </label>
+                  <label class="batch-opt"><span><span data-i18n="batch_width">Signature width</span> · <span id="batchWidthVal">160 pt</span></span>
+                    <input type="range" id="batchWidth" min="60" max="320" step="10" value="160" />
+                  </label>
+                  <label class="check-line"><input type="checkbox" id="batchDate" /><span data-i18n="batch_date">Add today’s date under the signature</span></label>
+                  <label class="check-line"><input type="checkbox" id="batchFlatten" checked /><span data-i18n="batch_flatten">Flatten form fields</span></label>
+                </div>
+              </div>
+
+              <div class="batch-queue">
+                <div class="batch-list-head">
+                  <h3 data-i18n="batch_queue_title">Queue</h3>
+                  <span class="count" id="batchCount"></span>
+                </div>
+                <div id="batchList"></div>
+              </div>
+
+              <div class="batch-actions">
+                <button type="button" class="btn-primary" id="batchProcess" data-i18n="batch_process">Sign &amp; process all</button>
+                <button type="button" class="btn-primary" id="batchZip" disabled data-i18n="batch_zip">Download ZIP</button>
+                <button type="button" class="btn-ghost" id="batchClear" data-i18n="batch_clear">Clear queue</button>
+              </div>
+              <p class="batch-status" id="batchStatus" role="status"></p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -336,23 +439,40 @@
   <section class="section" id="pro">
     <div class="container">
       <div class="kicker" data-i18n="pro_kicker">Pro</div>
-      <h2><span data-i18n="pro_title">SignLane Pro</span> <span class="badge-soon" data-i18n="pro_badge">Planned</span></h2>
-      <p class="section-lead" data-i18n="pro_lead">A one-time $9 upgrade for heavier paperwork — coming later. The free tool stays free and unlimited.</p>
+      <h2><span data-i18n="pro_title">SignLane Pro</span> <span class="badge-pro" data-i18n="pro_badge">$9 one-time</span></h2>
+      <p class="section-lead" data-i18n="pro_lead">One-time $9 lifetime license for heavier paperwork. The free tool stays free and unlimited.</p>
       <div class="pro-box">
         <div>
           <ul>
-            <li data-i18n="pro1">Batch mode for multiple PDFs with a ZIP download</li>
-            <li data-i18n="pro2">Certificate-based digital signatures (.p12 / .pfx, processed locally)</li>
-            <li data-i18n="pro3">Ready-made form templates (W-9, rental agreements and more)</li>
-            <li data-i18n="pro4">Large-file handling and 300 DPI batch redaction</li>
+            <li data-i18n="pro1">Batch queue for multiple PDFs with one ZIP download</li>
+            <li data-i18n="pro2">300 DPI redaction for print-quality output (free: 150 / 200 DPI)</li>
+            <li data-i18n="pro3">Unlimited saved signatures on this device (free: 1)</li>
+            <li data-i18n="pro4">One license key works on every browser and device you use</li>
           </ul>
-          <p class="small" style="margin-top: 14px;" data-i18n="pro_note">Pro is not on sale yet. There is no payment link on this page.</p>
+          <p class="small" style="margin-top: 14px;" data-i18n="pro_note">One-time payment · No subscription · The free tool stays free and unlimited.</p>
+          <p class="pro-state" id="proState" data-i18n="pro_state_free">Pro is not active on this browser yet.</p>
         </div>
-        <div style="text-align:center;">
+        <div class="pro-cta">
           <div class="price-tag">$9</div>
-          <p class="small">planned · one-time</p>
-          <a class="btn-secondary" href="faq.html" style="display:inline-block; margin-top:10px;" data-i18n="faq_cta">Read the FAQ</a>
+          <p class="small">one-time · lifetime license</p>
+          <a class="btn-primary pro-buy" id="proBuyBtn" href="https://2chil.gumroad.com/l/signlane-pro" target="_blank" rel="noopener" data-pro-buy="section" data-i18n="pro_get">Get SignLane Pro — $9</a>
+          <button type="button" class="btn-secondary" id="proActivateBtn" data-i18n="pro_activate_btn">Already bought? Activate license</button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="guides">
+    <div class="container">
+      <div class="kicker">Guides</div>
+      <h2>PDF guides</h2>
+      <p class="section-lead">Short, practical guides for the tasks people bring to SignLane.</p>
+      <div class="guide-grid">
+        <a class="guide-card" href="sign-pdf.html"><strong>How to sign a PDF</strong><span>Draw, type or initial on any PDF — free, no upload, no account.</span></a>
+        <a class="guide-card" href="fill-pdf-form.html"><strong>Fill out a PDF form</strong><span>AcroForm text fields, checkboxes, radio buttons and dropdowns on the page.</span></a>
+        <a class="guide-card" href="redact-pdf.html"><strong>Redact a PDF permanently</strong><span>Erase text for real — redacted pages are rebuilt as images.</span></a>
+        <a class="guide-card" href="docusign-alternative.html"><strong>Free DocuSign alternative</strong><span>A private, no-upload way to sign everyday paperwork.</span></a>
+        <a class="guide-card" href="free-pdf-signer-no-upload.html"><strong>Free PDF signer, no upload</strong><span>Why local signing is safer than cloud e-sign tools.</span></a>
       </div>
     </div>
   </section>
@@ -365,6 +485,9 @@
     </div>
     <div class="footer-links">
       <a href="#tool" data-i18n="nav_open">Open a PDF</a>
+      <a href="sign-pdf.html">Sign PDF</a>
+      <a href="fill-pdf-form.html">Fill a form</a>
+      <a href="redact-pdf.html">Redact PDF</a>
       <a href="faq.html" data-i18n="footer_faq">FAQ</a>
       <a href="about.html" data-i18n="footer_about">About</a>
       <a href="privacy.html" data-i18n="footer_privacy">Privacy</a>
@@ -406,6 +529,7 @@
     </div>
     <p class="error-msg" id="sigDrawError" role="alert" hidden></p>
     <label class="remember-line"><input type="checkbox" id="sigRemember" /><span data-sig-remember-label>Remember this signature on this device</span></label>
+    <p class="small sig-limit-note" id="sigLimitNote"></p>
     <div class="saved-sigs" id="sigSavedWrap" hidden>
       <h4 data-sig-saved-label>Saved on this device</h4>
       <div class="saved-sig-list" id="sigSavedList"></div>
@@ -417,8 +541,43 @@
   </div>
 </div>
 
+<!-- Pro license modal -->
+<div class="modal-backdrop" id="proModal" hidden>
+  <div class="modal pro-modal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal-head">
+      <h3 id="proModalTitle" data-i18n="pro_modal_title">Unlock SignLane Pro — $9 lifetime</h3>
+      <button type="button" class="icon-btn" id="proModalClose" data-i18n-aria="pro_close" aria-label="Close dialog">✕</button>
+    </div>
+    <p class="small pro-modal-lead" data-i18n="pro_modal_lead">One-time payment. One license key works on every browser and device you use.</p>
+    <ul class="pro-list">
+      <li data-i18n="pro1">Batch queue for multiple PDFs with one ZIP download</li>
+      <li data-i18n="pro2">300 DPI redaction for print-quality output (free: 150 / 200 DPI)</li>
+      <li data-i18n="pro3">Unlimited saved signatures on this device (free: 1)</li>
+    </ul>
+    <p class="license-status is-error" id="proGateNote" hidden></p>
+    <div class="modal-buy-row">
+      <a class="btn-primary" id="modalBuyBtn" href="https://2chil.gumroad.com/l/signlane-pro" target="_blank" rel="noopener" data-pro-buy="modal" data-i18n="pro_modal_buy">Buy on Gumroad — $9</a>
+      <span class="small" data-i18n="pro_modal_buy_note">Opens Gumroad checkout in a new tab. Your key appears on the receipt and by email.</span>
+    </div>
+    <div class="modal-divider"><span data-i18n="pro_modal_divider">Already bought? Activate your license</span></div>
+    <div class="modal-activate" id="modalActivate">
+      <label class="sig-field"><span data-i18n="pro_license_label">License key</span>
+        <input type="text" id="licenseKeyInput" autocomplete="off" spellcheck="false" data-i18n-placeholder="pro_license_ph" placeholder="Paste your Gumroad license key" />
+      </label>
+      <button type="button" class="btn-primary" id="btnActivate" data-i18n="pro_btn_activate">Activate license</button>
+    </div>
+    <p class="license-status" id="licenseStatus" role="status" aria-live="polite"></p>
+    <div class="modal-active" id="modalActive" hidden>
+      <p><strong data-i18n="pro_active_title">Pro is active on this browser.</strong></p>
+      <p class="small" id="modalActiveKey"></p>
+      <button type="button" class="btn-ghost" id="btnDeactivate" data-i18n="pro_btn_deactivate">Deactivate this browser</button>
+    </div>
+  </div>
+</div>
+
 <script src="assets/vendor/pdf-lib.min.js"></script>
 <script src="assets/vendor/fontkit.umd.min.js"></script>
 <script type="module" src="assets/app.js"></script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

@@ -3,9 +3,31 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('signlane_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-2BGCGD3G3T');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2BGCGD3G3T"></script>
 <title>FAQ — SignLane PDF Filler, Signer &amp; Redactor</title>
 <meta name="description" content="Answers about SignLane: is it free, are files uploaded, how permanent redaction works, AcroForm support, signature quality, legal effect, and what Pro will include." />
 <link rel="canonical" href="https://signlane.runlocaltools.com/faq.html" />
+<link rel="alternate" hreflang="en" href="https://signlane.runlocaltools.com/faq.html" />
+<link rel="alternate" hreflang="x-default" href="https://signlane.runlocaltools.com/faq.html" />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#070b16" />
 <meta property="og:site_name" content="SignLane" />
@@ -23,11 +45,14 @@
   "@type": "FAQPage",
   "mainEntity": [
     {"@type":"Question","name":"Is SignLane really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Filling, signing and redacting PDFs is free and unlimited, with no sign-up and no watermark. Everything runs on your own device, so there is no server cost per document."}},
-    {"@type":"Question","name":"Are my PDFs uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Your PDF is read, rendered, edited and exported inside your browser tab. The site loads only its own static files; there is no upload endpoint and no request carries your file."}},
+    {"@type":"Question","name":"Are my PDFs uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Your PDF is read, rendered, edited and exported inside your browser tab. The site loads its own static files, and (only with your consent) Google Analytics; there is no upload endpoint and no request carries your file, its name or its content."}},
     {"@type":"Question","name":"Is the redaction really permanent?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every page with a redaction is rasterized at high DPI and rebuilt as an image page in a brand-new PDF. The original text stream, fonts and annotations on that page are not copied into the output, so the hidden text cannot be copied, searched or extracted."}},
     {"@type":"Question","name":"What is AcroForm and can SignLane fill my form?","acceptedAnswer":{"@type":"Answer","text":"AcroForm is the standard fillable PDF form format. SignLane detects text fields, checkboxes, radio groups, dropdowns and signature fields automatically and lets you fill them directly on the page. Flat PDFs get free text, check marks, dates and signatures placed anywhere."}},
     {"@type":"Question","name":"Are signatures and text still sharp?","acceptedAnswer":{"@type":"Answer","text":"Yes. Text, check marks and dates are added as vector/text content, signatures are embedded as high-resolution images, and pages without redactions keep their original vector text and fonts. Only redacted pages are converted to a raster image."}},
-    {"@type":"Question","name":"Is a SignLane signature legally binding?","acceptedAnswer":{"@type":"Answer","text":"SignLane applies a simple electronic signature (drawn, typed or initials), comparable to printing, signing and scanning. It is not a certificate-based digital signature and has no audit trail. For documents that require a qualified signature, use a certified e-signature service."}}
+    {"@type":"Question","name":"Is a SignLane signature legally binding?","acceptedAnswer":{"@type":"Answer","text":"SignLane applies a simple electronic signature (drawn, typed or initials), comparable to printing, signing and scanning. It is not a certificate-based digital signature and has no audit trail. For documents that require a qualified signature, use a certified e-signature service."}},
+    {"@type":"Question","name":"What is SignLane Pro?","acceptedAnswer":{"@type":"Answer","text":"Pro is a one-time $9 lifetime license for heavier workflows: a batch queue for multiple PDFs with one ZIP download, 300 DPI redaction, and unlimited saved signatures on your device. One license key works on every browser and device you use. The free tool stays free and unlimited — filling, signing and 150/200 DPI redaction need no license."}},
+    {"@type":"Question","name":"Does SignLane use cookies or analytics?","acceptedAnswer":{"@type":"Answer","text":"SignLane sets no cookies of its own. With your consent it uses Google Analytics 4 with Consent Mode v2 (analytics storage denied by default). You can accept or decline in the banner, and change the choice any time with the Cookie settings button in the footer. Your PDFs, file names and signatures are never sent to Google."}},
+    {"@type":"Question","name":"How do I unlock Pro after buying?","acceptedAnswer":{"@type":"Answer","text":"After checkout, Gumroad shows your license key on the receipt and emails it to you. Open SignLane, go to the Pro section, click Already bought? Activate license, paste the key and press Activate license. The key is verified directly with Gumroad and Pro is unlocked on that browser; you can use the same key on your other browsers and devices."}}
   ]
 }
 </script>
@@ -59,23 +84,27 @@
     <p class="doc-lead">Everything about SignLane — the private, in-browser way to fill, sign and permanently redact PDFs.</p>
 
     <div class="faq-item"><h2>Is SignLane really free?</h2><p>Yes. Filling, signing and redacting PDFs is free and unlimited, with no sign-up and no watermark. Everything runs on your own device, so there is no server cost per document.</p></div>
-    <div class="faq-item"><h2>Are my PDFs uploaded to a server?</h2><p>No. Your PDF is read, rendered, edited and exported inside your browser tab using open-source libraries served from this site (pdf-lib and pdf.js). There is no upload endpoint, and you can watch the Network tab while you work: every request is a simple GET for a static file, and none of them contains your document or its name.</p></div>
+    <div class="faq-item"><h2>Are my PDFs uploaded to a server?</h2><p>No. Your PDF is read, rendered, edited and exported inside your browser tab using open-source libraries served from this site (pdf-lib and pdf.js). There is no upload endpoint, and you can watch the Network tab while you work: documents are never sent anywhere, and the only optional third-party request is Google Analytics (loaded with Consent Mode v2 and off until you accept analytics cookies). The one other optional call is a Gumroad license check when you activate a Pro key — it carries only the key, never a document.</p></div>
     <div class="faq-item"><h2>Is the redaction really permanent?</h2><p>Yes — and it is different from drawing a black rectangle over text. For every page that contains a redaction, SignLane renders the page at high resolution (150 / 200 / 300 DPI, default 200 DPI), paints the redacted areas solid black, and builds a new PDF in which that page is only an image. The original text stream, fonts, annotations and links of that page are not copied into the output, so the hidden text cannot be copied, searched, OCR'd from the text layer, or extracted with a PDF tool. The rest of the pages stay vector and searchable.</p></div>
     <div class="faq-item"><h2>What is AcroForm and can SignLane fill my form?</h2><p>AcroForm is the standard fillable PDF form format used by W-9s, rental applications, HR, insurance and school forms. SignLane detects text fields, checkboxes, radio groups, dropdowns and signature fields automatically and makes them editable right where they sit on the page. For flat or scanned PDFs, use the Text, Check, Date and Signature tools to place content anywhere.</p></div>
     <div class="faq-item"><h2>Are signatures and text still sharp?</h2><p>Yes. Text, check marks and dates are added as real text/vector content, signatures are embedded as high-resolution images, and pages without redactions keep their original vector text and fonts. Only pages you redact are rebuilt as an image. You can also choose whether form fields are flattened into the page or left editable.</p></div>
     <div class="faq-item"><h2>Does SignLane support Korean, Japanese and other languages?</h2><p>The interface is available in English, Korean, Japanese, Spanish and German. Text in PDFs can contain any language: when a field or text element contains characters that standard PDF fonts cannot encode (such as Korean), SignLane embeds an open-source Korean font (NanumGothic, OFL) as a subset into the exported PDF.</p></div>
     <div class="faq-item"><h2>Is a SignLane signature legally binding?</h2><p>SignLane applies a simple electronic signature (drawn, typed or initials). In many countries a simple electronic signature is valid for everyday documents when it shows intent to sign — comparable to printing, signing with a pen and scanning. It is not a certificate-based digital signature and includes no audit trail or identity verification. For wills, deeds or contracts that require a qualified or certified e-signature, use a dedicated e-signature service. This is general information, not legal advice.</p></div>
     <div class="faq-item"><h2>Does it work offline and on phones?</h2><p>Once the page has loaded, all processing happens locally and works without a network connection. Phones and tablets work too (signatures can be drawn with a finger), though very large PDFs are limited by your device memory — a desktop browser is recommended for big documents.</p></div>
-    <div class="faq-item"><h2>What is SignLane Pro?</h2><p>Pro is a planned one-time $9 lifetime upgrade for heavier workflows: batch processing of multiple PDFs with a ZIP download, certificate-based digital signatures (.p12 / .pfx, processed locally), ready-made form templates (W-9, rental agreements and more), and 300 DPI batch redaction. It is not on sale yet; the free tool stays free and unlimited.</p></div>
+    <div class="faq-item"><h2>What is SignLane Pro?</h2><p>Pro is a one-time $9 lifetime license for heavier workflows: a <a href="index.html#pro">batch queue</a> for multiple PDFs with one ZIP download, 300 DPI redaction, and unlimited saved signatures on your device (the free tool saves one). One license key works on every browser and device you use. The free tool stays free and unlimited — filling, signing and 150/200 DPI redaction need no license. <a href="https://2chil.gumroad.com/l/signlane-pro" target="_blank" rel="noopener">See SignLane Pro on Gumroad</a>.</p></div>
+    <div class="faq-item"><h2>Does SignLane use cookies or analytics?</h2><p>SignLane sets no cookies of its own. With your consent it uses Google Analytics 4 with Consent Mode v2 (analytics storage denied by default). You can accept or decline in the banner, and change the choice any time with the <strong>Cookie settings</strong> button in the footer of each page. Your PDFs, file names and signatures are never sent to Google. Details are in the <a href="privacy.html#cookies">privacy policy</a>.</p></div>
+    <div class="faq-item"><h2>How do I unlock Pro after buying?</h2><p>After checkout, Gumroad shows your license key on the receipt and emails it to you. Open SignLane, go to the <a href="index.html#pro">Pro section</a>, click <em>Already bought? Activate license</em>, paste the key and press <em>Activate license</em>. The key is verified directly with Gumroad and Pro is unlocked on that browser; the same key works on your other browsers and devices.</p></div>
     <div class="faq-item"><h2>Which libraries and licenses power SignLane?</h2><p>pdf-lib (MIT) for editing, pdf.js (Apache-2.0) for rendering and rasterization, fontkit (MIT) for font embedding, and OFL fonts (Great Vibes, Nanum Pen Script, NanumGothic). Full details are in <a href="THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a>.</p></div>
 
     <p style="margin-top:28px;"><a class="btn-primary" href="index.html#tool">Open the tool</a></p>
+    <h2 style="margin-top:34px;">Guides</h2>
+    <ul><li><a href="sign-pdf.html">How to sign a PDF in your browser</a></li><li><a href="fill-pdf-form.html">How to fill out a fillable PDF form</a></li><li><a href="redact-pdf.html">How to redact a PDF permanently</a></li><li><a href="docusign-alternative.html">SignLane as a free DocuSign alternative</a></li><li><a href="free-pdf-signer-no-upload.html">Free PDF signer without uploading your file</a></li></ul>
   </div>
 </main>
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <div><strong>SignLane</strong> · 100% in your browser. No uploads, no accounts, no tracking.</div>
+    <div><strong>SignLane</strong> · 100% in your browser. No uploads, no accounts. Analytics only with your consent.</div>
     <div class="footer-links"><a href="index.html#tool">Open a PDF</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a></div>
   </div>
 </footer>
@@ -83,5 +112,6 @@
   var nt = document.getElementById('navToggle'), sn = document.getElementById('siteNav');
   if (nt) nt.addEventListener('click', function () { var o = sn.classList.toggle('open'); nt.setAttribute('aria-expanded', o ? 'true' : 'false'); });
 </script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

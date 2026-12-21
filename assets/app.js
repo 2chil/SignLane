@@ -22,6 +22,22 @@ const KOREAN_FONT_URL = 'assets/vendor/fonts/NanumGothic-Regular.ttf';
 const SIGNATURE_COLORS = { black: '#0b1220', blue: '#1d4ed8', red: '#b91c1c' };
 const PDF_COLORS = { black: [0, 0, 0], blue: [0.113, 0.306, 0.847], red: [0.725, 0.11, 0.11] };
 
+/* ---------- SignLane Pro (Gumroad lifetime license) ---------- */
+const GUMROAD_PRODUCT_URL = 'https://2chil.gumroad.com/l/signlane-pro';
+const GUMROAD_PRODUCT_ID = 'o0XGDH8KfjUzK1KFhDVjHA==';
+const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
+const PRO_STORAGE_KEY = 'signlane_pro_license';
+const PRO_RECHECK_MS = 7 * 24 * 60 * 60 * 1000;
+const FREE_SAVED_SIG_LIMIT = 1;
+const BATCH_MAX_FILES = 20;
+
+/* GA4 event helper: no-op when gtag is unavailable (and respects Consent Mode v2). */
+function track(name, params) {
+  try {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+  } catch (_) { /* analytics must never break the tool */ }
+}
+
 /* ====================================================================== */
 /*  i18n                                                                  */
 /* ====================================================================== */
@@ -50,12 +66,87 @@ const I18N = {
     why2_t: 'Draw, type or initials', why2_d: 'Draw a signature with mouse, touch or stylus, or type one in a handwriting style. Generate initials automatically and resize them to fit any line.',
     why3_t: 'Real permanent redaction', why3_d: 'Not a black box laid on top. Redacted pages are rasterized at high DPI into a brand-new document — the original text stream is gone, so nothing can be copied, searched or extracted.',
     why4_t: '100% local & unlimited', why4_d: 'Zero uploads, no sign-up, no watermark, no limits. Pages without redactions keep their vector text and sharpness, and form flattening is optional.',
-    pro_kicker: 'Pro', pro_title: 'SignLane Pro', pro_badge: 'Planned',
-    pro_lead: 'A one-time $9 upgrade for heavier paperwork — coming later. The free tool stays free and unlimited.',
-    pro1: 'Batch mode for multiple PDFs with a ZIP download', pro2: 'Certificate-based digital signatures (.p12 / .pfx, processed locally)', pro3: 'Ready-made form templates (W-9, rental agreements and more)', pro4: 'Large-file handling and 300 DPI batch redaction',
-    pro_note: 'Pro is not on sale yet. There is no payment link on this page.',
+    pro_kicker: 'Pro', pro_title: 'SignLane Pro', pro_badge: '$9 one-time',
+    pro_lead: 'One-time $9 lifetime license for heavier paperwork. The free tool stays free and unlimited.',
+    pro1: 'Batch queue for multiple PDFs with one ZIP download', pro2: '300 DPI redaction for print-quality output (free: 150 / 200 DPI)', pro3: 'Unlimited saved signatures on this device (free: 1)', pro4: 'One license key works on every browser and device you use',
+    pro_note: 'One-time payment · No subscription · The free tool stays free and unlimited.',
+    pro_get: 'Get SignLane Pro — $9',
+    pro_activate_btn: 'Already bought? Activate license',
+    pro_btn_manage: 'Manage license',
+    pro_state_free: 'Pro is not active on this browser yet.',
+    pro_state_active: 'Pro is active on this browser · license {key}',
+    pro_modal_title: 'Unlock SignLane Pro — $9 lifetime',
+    pro_modal_lead: 'One-time payment. One license key works on every browser and device you use.',
+    pro_close: 'Close dialog',
+    pro_modal_buy: 'Buy on Gumroad — $9',
+    pro_modal_buy_note: 'Opens Gumroad checkout in a new tab. Your key appears on the receipt and by email.',
+    pro_modal_divider: 'Already bought? Activate your license',
+    pro_license_label: 'License key',
+    pro_license_ph: 'Paste your Gumroad license key',
+    pro_btn_activate: 'Activate license',
+    pro_btn_deactivate: 'Deactivate this browser',
+    pro_active_title: 'Pro is active on this browser.',
+    pro_err_empty: 'Paste your Gumroad license key first.',
+    pro_err_short: 'That doesn’t look like a Gumroad license key. Paste the full key from your receipt.',
+    pro_verifying: 'Verifying your license with Gumroad…',
+    pro_err_invalid: 'That license key wasn’t recognized for SignLane Pro. Check for typos and paste the key from your Gumroad receipt.',
+    pro_err_network: 'Couldn’t reach Gumroad to verify the key. Check your connection and try again.',
+    pro_err_refunded: 'This license was refunded and is no longer active.',
+    pro_err_chargeback: 'This license was charged back and is no longer active.',
+    pro_err_disputed: 'This license is under a payment dispute and is not active.',
+    pro_err_other_product: 'This key belongs to a different product.',
+    pro_ok_activated: 'Pro unlocked on this browser. Batch signing, 300 DPI redaction and unlimited saved signatures are ready.',
+    pro_toast_activated: 'Pro unlocked on this browser.',
+    pro_toast_deactivated: 'Pro deactivated on this browser.',
+    pro_revalidate_invalid: 'This Pro license is no longer valid. Please check your Gumroad receipt.',
+    pro_gate_dpi: '300 DPI redaction is a Pro feature — the free tool rasterizes at 150 or 200 DPI.',
+    pro_gate_sig: 'The free tool saves 1 signature on this device. Pro unlocks unlimited saved signatures.',
+    sig_limit_free: 'Free: 1 saved signature on this device · Pro: unlimited',
+    sig_limit_pro: 'Pro: unlimited saved signatures',
+    dpi_300_pro: '300 DPI (Pro)',
+    batch_btn: 'Batch',
+    batch_title: 'Batch sign PDFs',
+    batch_badge: 'Pro',
+    batch_lead: 'Queue several PDFs, stamp one signature on each and download them together as a single ZIP. Everything happens in your browser.',
+    batch_locked_t: 'Batch signing is a Pro feature',
+    batch_locked_d: 'Add many PDFs to one queue, place the same signature on each, flatten and download everything as a single ZIP.',
+    batch_add: 'Add PDFs',
+    batch_add_hint: 'Choose one or more PDFs (up to 20). Nothing is uploaded.',
+    batch_queue_title: 'Queue',
+    batch_empty: 'No PDFs in the queue yet.',
+    batch_remove: 'Remove',
+    batch_signature: 'Signature',
+    batch_sig_none: 'No signature (flatten only)',
+    batch_sig_new: 'New signature…',
+    batch_sig_no_saved: 'No saved signature yet — create one with “New signature…”, or save one from the Signature tool.',
+    batch_sig_for_batch: 'Choose the signature to stamp on every PDF in the queue.',
+    batch_sig_selected: 'Signature selected for the batch.',
+    batch_page: 'Page',
+    batch_page_last: 'Last page',
+    batch_page_first: 'First page',
+    batch_pos: 'Position',
+    batch_pos_br: 'Bottom right',
+    batch_pos_bc: 'Bottom center',
+    batch_pos_bl: 'Bottom left',
+    batch_pos_tr: 'Top right',
+    batch_width: 'Signature width',
+    batch_date: 'Add today’s date under the signature',
+    batch_flatten: 'Flatten form fields',
+    batch_process: 'Sign & process all',
+    batch_zip: 'Download ZIP',
+    batch_clear: 'Clear queue',
+    batch_status_queued: 'Queued',
+    batch_status_done: 'Signed',
+    batch_status_error: 'Failed',
+    batch_processing: 'Processing {i}/{n}: {name}…',
+    batch_done: '{n} PDF(s) signed — download the ZIP.',
+    batch_zip_done: 'Downloaded {name} · {n} PDFs · {size}',
+    batch_toast_added: '{n} PDF(s) added to the batch queue.',
+    batch_toast_need: 'Select a signature first, or choose “No signature” to flatten only.',
+    batch_need_files: 'Add at least one PDF to the queue first.',
+    batch_toast_max: 'Up to {n} PDFs fit in one batch.',
     faq_cta: 'Read the FAQ',
-    footer_tagline: '100% in your browser. No uploads, no accounts, no tracking.',
+    footer_tagline: '100% in your browser. No uploads, no accounts. Analytics only with your consent.',
     footer_faq: 'FAQ', footer_about: 'About', footer_privacy: 'Privacy',
     // --- tool ---
     error_not_pdf: 'That file is not a PDF. Please choose a PDF document.',
@@ -132,12 +223,87 @@ const I18N = {
     why2_t: '그리기·타이핑·이니셜 서명', why2_d: '마우스·터치·펜으로 서명을 그리고, 필기체 타이핑 서명이나 이니셜을 만들어 원하는 위치에 크기를 조절해 배치하세요.',
     why3_t: '검은 박스가 아닌 진짜 영구 삭제', why3_d: '레닥션한 페이지는 고해상도로 래스터화해 문서를 새로 만듭니다. 덮는 수준이 아니라 원본 텍스트 스트림 자체가 사라져 복사·검색·추출이 불가능합니다.',
     why4_t: '100% 로컬, 무제한, 벡터 품질 유지', why4_d: '서버 업로드 0건, 가입 없음, 워터마크 없음, 횟수 제한 없음. 레닥션하지 않은 페이지의 입력·서명은 벡터·텍스트 품질 그대로 유지됩니다.',
-    pro_kicker: 'Pro', pro_title: 'SignLane Pro', pro_badge: '출시 예정',
-    pro_lead: '문서가 많은 분을 위한 일회성 $9 업그레이드 — 나중에 출시됩니다. 무료 도구는 계속 무료·무제한입니다.',
-    pro1: '여러 PDF 일괄 처리 + ZIP 내보내기', pro2: '인증서 기반 디지털 서명(.p12/.pfx, 로컬 처리)', pro3: '자주 쓰는 양식 템플릿(W-9, 임대차계약서 등)', pro4: '대용량 파일 처리 및 300 DPI 일괄 레닥션',
-    pro_note: 'Pro는 아직 판매하지 않습니다. 이 페이지에는 결제 링크가 없습니다.',
+    pro_kicker: 'Pro', pro_title: 'SignLane Pro', pro_badge: '$9 일회성',
+    pro_lead: '문서가 많은 분을 위한 $9 일회성 평생 라이선스. 무료 도구는 계속 무료·무제한입니다.',
+    pro1: '여러 PDF를 한 큐에 담고 ZIP 하나로 내려받기', pro2: '인쇄 품질의 300 DPI 레닥션(무료: 150/200 DPI)', pro3: '이 기기에 서명 무제한 저장(무료: 1개)', pro4: '라이선스 키 하나로 사용하는 모든 브라우저·기기에서 사용',
+    pro_note: '일회성 결제 · 구독 없음 · 무료 도구는 계속 무료·무제한.',
+    pro_get: 'SignLane Pro 구매 — $9',
+    pro_activate_btn: '이미 구매하셨나요? 라이선스 활성화',
+    pro_btn_manage: '라이선스 관리',
+    pro_state_free: '이 브라우저에서는 아직 Pro가 활성화되지 않았습니다.',
+    pro_state_active: '이 브라우저에서 Pro 활성화됨 · 라이선스 {key}',
+    pro_modal_title: 'SignLane Pro 잠금 해제 — $9 평생 라이선스',
+    pro_modal_lead: '일회성 결제입니다. 라이선스 키 하나로 사용하는 모든 브라우저와 기기에서 쓸 수 있습니다.',
+    pro_close: '대화상자 닫기',
+    pro_modal_buy: 'Gumroad에서 구매 — $9',
+    pro_modal_buy_note: '새 탭에서 Gumroad 결제가 열립니다. 라이선스 키는 영수증과 이메일로 발급됩니다.',
+    pro_modal_divider: '이미 구매하셨나요? 라이선스 활성화',
+    pro_license_label: '라이선스 키',
+    pro_license_ph: 'Gumroad 라이선스 키를 붙여넣으세요',
+    pro_btn_activate: '라이선스 활성화',
+    pro_btn_deactivate: '이 브라우저에서 비활성화',
+    pro_active_title: '이 브라우저에서 Pro가 활성화되어 있습니다.',
+    pro_err_empty: '먼저 Gumroad 라이선스 키를 붙여넣으세요.',
+    pro_err_short: 'Gumroad 라이선스 키 형식이 아닙니다. 영수증에 있는 전체 키를 붙여넣으세요.',
+    pro_verifying: 'Gumroad에서 라이선스를 확인하는 중…',
+    pro_err_invalid: 'SignLane Pro 라이선스 키로 인식되지 않았습니다. 오타를 확인하고 Gumroad 영수증의 키를 붙여넣으세요.',
+    pro_err_network: 'Gumroad에 연결해 키를 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
+    pro_err_refunded: '환불 처리된 라이선스라 더 이상 활성 상태가 아닙니다.',
+    pro_err_chargeback: '지불 거절(차지백)된 라이선스라 더 이상 활성 상태가 아닙니다.',
+    pro_err_disputed: '결제 분쟁 중인 라이선스라 활성 상태가 아닙니다.',
+    pro_err_other_product: '다른 상품의 키입니다.',
+    pro_ok_activated: '이 브라우저에서 Pro가 활성화되었습니다. 배치 서명, 300 DPI 레닥션, 무제한 서명 저장을 사용할 수 있습니다.',
+    pro_toast_activated: '이 브라우저에서 Pro가 활성화되었습니다.',
+    pro_toast_deactivated: '이 브라우저에서 Pro가 비활성화되었습니다.',
+    pro_revalidate_invalid: '이 Pro 라이선스가 더 이상 유효하지 않습니다. Gumroad 영수증을 확인하세요.',
+    pro_gate_dpi: '300 DPI 레닥션은 Pro 기능입니다 — 무료 도구는 150/200 DPI로 래스터화합니다.',
+    pro_gate_sig: '무료 도구는 이 기기에 서명을 1개까지 저장합니다. Pro에서 무제한으로 저장할 수 있습니다.',
+    sig_limit_free: '무료: 이 기기에 서명 1개 저장 · Pro: 무제한',
+    sig_limit_pro: 'Pro: 서명 무제한 저장',
+    dpi_300_pro: '300 DPI (Pro)',
+    batch_btn: '배치',
+    batch_title: 'PDF 배치 서명',
+    batch_badge: 'Pro',
+    batch_lead: '여러 PDF를 큐에 담고, 같은 서명을 하나씩 찍어 한 번에 ZIP으로 내려받으세요. 모든 처리는 브라우저 안에서 이루어집니다.',
+    batch_locked_t: '배치 서명은 Pro 기능입니다',
+    batch_locked_d: '여러 PDF를 한 큐에 담고, 같은 서명을 찍고, 플래튼해서 ZIP 하나로 내려받으세요.',
+    batch_add: 'PDF 추가',
+    batch_add_hint: 'PDF를 하나 이상 선택하세요(최대 20개). 아무것도 업로드되지 않습니다.',
+    batch_queue_title: '큐',
+    batch_empty: '아직 큐에 담긴 PDF가 없습니다.',
+    batch_remove: '빼기',
+    batch_signature: '서명',
+    batch_sig_none: '서명 없음 (플래튼만)',
+    batch_sig_new: '새 서명 만들기…',
+    batch_sig_no_saved: '저장된 서명이 아직 없습니다 — “새 서명 만들기…”로 만들거나 서명 도구에서 기기에 저장하세요.',
+    batch_sig_for_batch: '큐에 있는 모든 PDF에 찍을 서명을 선택하세요.',
+    batch_sig_selected: '배치에 사용할 서명을 선택했습니다.',
+    batch_page: '페이지',
+    batch_page_last: '마지막 페이지',
+    batch_page_first: '첫 페이지',
+    batch_pos: '위치',
+    batch_pos_br: '오른쪽 아래',
+    batch_pos_bc: '가운데 아래',
+    batch_pos_bl: '왼쪽 아래',
+    batch_pos_tr: '오른쪽 위',
+    batch_width: '서명 너비',
+    batch_date: '서명 아래에 오늘 날짜 넣기',
+    batch_flatten: '양식 필드 플래튼',
+    batch_process: '서명하고 모두 처리',
+    batch_zip: 'ZIP 다운로드',
+    batch_clear: '큐 비우기',
+    batch_status_queued: '대기',
+    batch_status_done: '서명됨',
+    batch_status_error: '실패',
+    batch_processing: '처리 중 {i}/{n}: {name}…',
+    batch_done: 'PDF {n}개에 서명했습니다 — ZIP을 내려받으세요.',
+    batch_zip_done: '{name} 다운로드 완료 · PDF {n}개 · {size}',
+    batch_toast_added: '배치 큐에 PDF {n}개를 추가했습니다.',
+    batch_toast_need: '먼저 서명을 선택하거나, 플래튼만 하려면 “서명 없음”을 선택하세요.',
+    batch_need_files: '먼저 큐에 PDF를 하나 이상 추가하세요.',
+    batch_toast_max: '한 배치에는 PDF를 최대 {n}개까지 담을 수 있습니다.',
     faq_cta: '자주 묻는 질문 보기',
-    footer_tagline: '100% 브라우저 안에서. 업로드·계정·추적 없음.',
+    footer_tagline: '100% 브라우저 안에서. 업로드·계정 없음. 분석은 동의한 경우에만.',
     footer_faq: 'FAQ', footer_about: '소개', footer_privacy: '개인정보',
     error_not_pdf: 'PDF 파일이 아닙니다. PDF 문서를 선택해 주세요.',
     error_empty: '빈 파일입니다. 다른 PDF를 선택해 주세요.',
@@ -213,12 +379,87 @@ const I18N = {
     why2_t: '手書き・入力・イニシャル署名', why2_d: 'マウス・タッチ・ペンで署名を描くか、手書き風フォントで入力。イニシャルは自動生成し、サイズを合わせて配置できます。',
     why3_t: '黒い箱ではない、本物の完全削除', why3_d: '赤塗りページは高DPIでラスタライズし新しい文書を作成。元のテキストストリーム自体が消えるため、コピー・検索・抽出はできません。',
     why4_t: '100% ローカル・無制限・ベクター品質', why4_d: 'アップロード0件、登録なし、透かしなし、制限なし。赤塗りしていないページの入力・署名はベクター／テキスト品質のままです。',
-    pro_kicker: 'Pro', pro_title: 'SignLane Pro', pro_badge: '予定',
-    pro_lead: '書類が多い方向けの買い切り$9アップグレード — 後日提供予定。無料ツールは無料・無制限のままです。',
-    pro1: '複数PDFの一括処理＋ZIP出力', pro2: '証明書ベースのデジタル署名（.p12/.pfx、ローカル処理）', pro3: '定番フォームテンプレート（W-9、賃貸契約書など）', pro4: '大容量ファイル対応・300 DPI一括赤塗り',
-    pro_note: 'Proはまだ販売していません。このページに決済リンクはありません。',
+    pro_kicker: 'Pro', pro_title: 'SignLane Pro', pro_badge: '$9 買い切り',
+    pro_lead: '書類が多い方向けの$9買い切りライセンス。無料ツールは無料・無制限のままです。',
+    pro1: '複数PDFをキューに入れ、1つのZIPでまとめてダウンロード', pro2: '印刷品質の300 DPI赤塗り（無料：150 / 200 DPI）', pro3: 'この端末に署名を無制限に保存（無料：1件）', pro4: 'ライセンスキー1つで、使うすべてのブラウザと端末に対応',
+    pro_note: '買い切り · サブスクなし · 無料ツールは無料・無制限のまま。',
+    pro_get: 'SignLane Pro を購入 — $9',
+    pro_activate_btn: '購入済み? ライセンスを有効化',
+    pro_btn_manage: 'ライセンス管理',
+    pro_state_free: 'このブラウザではまだProが有効になっていません。',
+    pro_state_active: 'このブラウザでProが有効です · ライセンス {key}',
+    pro_modal_title: 'SignLane Pro を解除 — $9 買い切り',
+    pro_modal_lead: '買い切り決済です。ライセンスキー1つで、使うすべてのブラウザ・端末で利用できます。',
+    pro_close: 'ダイアログを閉じる',
+    pro_modal_buy: 'Gumroadで購入 — $9',
+    pro_modal_buy_note: '新しいタブでGumroadの決済が開きます。キーは領収書とメールで届きます。',
+    pro_modal_divider: '購入済み? ライセンスを有効化',
+    pro_license_label: 'ライセンスキー',
+    pro_license_ph: 'Gumroadのライセンスキーを貼り付け',
+    pro_btn_activate: 'ライセンスを有効化',
+    pro_btn_deactivate: 'このブラウザで無効化',
+    pro_active_title: 'このブラウザでProが有効です。',
+    pro_err_empty: 'まずGumroadのライセンスキーを貼り付けてください。',
+    pro_err_short: 'Gumroadのライセンスキーの形式ではありません。領収書のキー全体を貼り付けてください。',
+    pro_verifying: 'Gumroadでライセンスを確認中…',
+    pro_err_invalid: 'SignLane Proのライセンスキーとして認識されませんでした。誤入力を確認し、Gumroadの領収書のキーを貼り付けてください。',
+    pro_err_network: 'Gumroadに接続してキーを確認できませんでした。接続を確認して再試行してください。',
+    pro_err_refunded: '返金済みのライセンスのため、現在有効ではありません。',
+    pro_err_chargeback: 'チャージバック済みのライセンスのため、現在有効ではありません。',
+    pro_err_disputed: '決済係争中のライセンスのため有効ではありません。',
+    pro_err_other_product: '別の商品のキーです。',
+    pro_ok_activated: 'このブラウザでProが有効になりました。バッチ署名、300 DPI赤塗り、署名の無制限保存が使えます。',
+    pro_toast_activated: 'このブラウザでProを有効にしました。',
+    pro_toast_deactivated: 'このブラウザでProを無効にしました。',
+    pro_revalidate_invalid: 'このProライセンスは無効になりました。Gumroadの領収書をご確認ください。',
+    pro_gate_dpi: '300 DPI赤塗りはPro機能です — 無料版は150 / 200 DPIでラスタライズします。',
+    pro_gate_sig: '無料版はこの端末に署名を1件保存できます。Proでは無制限に保存できます。',
+    sig_limit_free: '無料：この端末に署名1件 · Pro：無制限',
+    sig_limit_pro: 'Pro：署名を無制限に保存',
+    dpi_300_pro: '300 DPI（Pro）',
+    batch_btn: 'バッチ',
+    batch_title: 'PDFを一括署名',
+    batch_badge: 'Pro',
+    batch_lead: '複数のPDFをキューに入れ、同じ署名を1つずつ押して、1つのZIPでまとめてダウンロードします。処理はすべてブラウザ内で行われます。',
+    batch_locked_t: 'バッチ署名はPro機能です',
+    batch_locked_d: '複数のPDFを1つのキューに入れ、同じ署名を押して平坦化し、1つのZIPでダウンロードします。',
+    batch_add: 'PDFを追加',
+    batch_add_hint: 'PDFを1つ以上選んでください（最大20件）。何もアップロードされません。',
+    batch_queue_title: 'キュー',
+    batch_empty: 'キューにPDFがまだありません。',
+    batch_remove: '削除',
+    batch_signature: '署名',
+    batch_sig_none: '署名なし（平坦化のみ）',
+    batch_sig_new: '新しい署名…',
+    batch_sig_no_saved: '保存された署名がまだありません — 「新しい署名…」で作成するか、署名ツールから端末に保存してください。',
+    batch_sig_for_batch: 'キュー内のすべてのPDFに押す署名を選んでください。',
+    batch_sig_selected: 'バッチで使う署名を選択しました。',
+    batch_page: 'ページ',
+    batch_page_last: '最終ページ',
+    batch_page_first: '最初のページ',
+    batch_pos: '位置',
+    batch_pos_br: '右下',
+    batch_pos_bc: '中央下',
+    batch_pos_bl: '左下',
+    batch_pos_tr: '右上',
+    batch_width: '署名の幅',
+    batch_date: '署名の下に今日の日付を入れる',
+    batch_flatten: 'フォームフィールドを平坦化',
+    batch_process: '署名してすべて処理',
+    batch_zip: 'ZIPをダウンロード',
+    batch_clear: 'キューを空にする',
+    batch_status_queued: '待機',
+    batch_status_done: '署名済み',
+    batch_status_error: '失敗',
+    batch_processing: '処理中 {i}/{n}: {name}…',
+    batch_done: 'PDF {n}件に署名しました — ZIPをダウンロードしてください。',
+    batch_zip_done: '{name} をダウンロードしました · PDF {n}件 · {size}',
+    batch_toast_added: 'バッチキューにPDF {n}件を追加しました。',
+    batch_toast_need: '先に署名を選ぶか、平坦化のみにする場合は「署名なし」を選んでください。',
+    batch_need_files: '先にキューにPDFを1つ以上追加してください。',
+    batch_toast_max: '1回のバッチに追加できるPDFは最大{n}件です。',
     faq_cta: 'FAQを読む',
-    footer_tagline: '100% ブラウザ内。アップロード・アカウント・追跡なし。',
+    footer_tagline: '100% ブラウザ内。アップロード・アカウントなし。分析は同意した場合のみ。',
     footer_faq: 'FAQ', footer_about: '概要', footer_privacy: 'プライバシー',
     error_not_pdf: 'PDFファイルではありません。PDFを選択してください。',
     error_empty: '空のファイルです。別のPDFを選択してください。',
@@ -294,12 +535,87 @@ const I18N = {
     why2_t: 'Firma dibujada, escrita o iniciales', why2_d: 'Dibuja una firma con ratón, dedo o lápiz, o escríbela con estilo manuscrito. Genera iniciales automáticamente y ajusta su tamaño.',
     why3_t: 'Redacción permanente de verdad', why3_d: 'No es un recuadro negro encima. Las páginas redactadas se rasterizan a alta resolución en un documento nuevo: el texto original desaparece y no se puede copiar, buscar ni extraer.',
     why4_t: '100 % local y sin límites', why4_d: 'Cero subidas, sin registro, sin marca de agua y sin límites. Las páginas sin redacción conservan texto vectorial y nitidez, y aplanar el formulario es opcional.',
-    pro_kicker: 'Pro', pro_title: 'SignLane Pro', pro_badge: 'Planeado',
-    pro_lead: 'Una mejora única de $9 para mucho papeleo, disponible más adelante. La herramienta gratuita sigue siendo gratis y sin límites.',
-    pro1: 'Procesamiento por lotes de varios PDF con descarga ZIP', pro2: 'Firmas digitales con certificado (.p12 / .pfx, procesadas localmente)', pro3: 'Plantillas listas (W-9, contratos de alquiler y más)', pro4: 'Archivos grandes y redacción por lotes a 300 DPI',
-    pro_note: 'Pro todavía no está a la venta. Esta página no tiene enlace de pago.',
+    pro_kicker: 'Pro', pro_title: 'SignLane Pro', pro_badge: '$9 pago único',
+    pro_lead: 'Licencia vitalicia de pago único de $9 para mucho papeleo. La herramienta gratuita sigue siendo gratis y sin límites.',
+    pro1: 'Cola por lotes de varios PDF con una sola descarga ZIP', pro2: 'Redacción a 300 DPI para calidad de impresión (gratis: 150 / 200 DPI)', pro3: 'Firmas guardadas ilimitadas en este dispositivo (gratis: 1)', pro4: 'Una clave de licencia funciona en todos los navegadores y dispositivos que uses',
+    pro_note: 'Pago único · Sin suscripción · La herramienta gratuita sigue siendo gratis y sin límites.',
+    pro_get: 'Comprar SignLane Pro — $9',
+    pro_activate_btn: '¿Ya lo compraste? Activar licencia',
+    pro_btn_manage: 'Gestionar licencia',
+    pro_state_free: 'Pro aún no está activo en este navegador.',
+    pro_state_active: 'Pro activo en este navegador · licencia {key}',
+    pro_modal_title: 'Desbloquea SignLane Pro — $9 para siempre',
+    pro_modal_lead: 'Pago único. Una clave de licencia funciona en todos los navegadores y dispositivos que uses.',
+    pro_close: 'Cerrar diálogo',
+    pro_modal_buy: 'Comprar en Gumroad — $9',
+    pro_modal_buy_note: 'Abre el pago de Gumroad en una pestaña nueva. Tu clave aparece en el recibo y por correo.',
+    pro_modal_divider: '¿Ya lo compraste? Activa tu licencia',
+    pro_license_label: 'Clave de licencia',
+    pro_license_ph: 'Pega tu clave de licencia de Gumroad',
+    pro_btn_activate: 'Activar licencia',
+    pro_btn_deactivate: 'Desactivar este navegador',
+    pro_active_title: 'Pro está activo en este navegador.',
+    pro_err_empty: 'Primero pega tu clave de licencia de Gumroad.',
+    pro_err_short: 'Eso no parece una clave de licencia de Gumroad. Pega la clave completa del recibo.',
+    pro_verifying: 'Verificando tu licencia con Gumroad…',
+    pro_err_invalid: 'Esa clave no se reconoció para SignLane Pro. Revisa los errores de escritura y pega la clave del recibo de Gumroad.',
+    pro_err_network: 'No se pudo conectar con Gumroad para verificar la clave. Revisa tu conexión e inténtalo de nuevo.',
+    pro_err_refunded: 'Esta licencia fue reembolsada y ya no está activa.',
+    pro_err_chargeback: 'Esta licencia fue revertida (contracargo) y ya no está activa.',
+    pro_err_disputed: 'Esta licencia está en disputa de pago y no está activa.',
+    pro_err_other_product: 'Esta clave pertenece a otro producto.',
+    pro_ok_activated: 'Pro desbloqueado en este navegador. Ya puedes usar firma por lotes, redacción a 300 DPI y firmas guardadas ilimitadas.',
+    pro_toast_activated: 'Pro desbloqueado en este navegador.',
+    pro_toast_deactivated: 'Pro desactivado en este navegador.',
+    pro_revalidate_invalid: 'Esta licencia Pro ya no es válida. Revisa tu recibo de Gumroad.',
+    pro_gate_dpi: 'La redacción a 300 DPI es una función Pro: la herramienta gratuita convierte a 150 o 200 DPI.',
+    pro_gate_sig: 'La herramienta gratuita guarda 1 firma en este dispositivo. Pro desbloquea firmas guardadas ilimitadas.',
+    sig_limit_free: 'Gratis: 1 firma guardada en este dispositivo · Pro: ilimitadas',
+    sig_limit_pro: 'Pro: firmas guardadas ilimitadas',
+    dpi_300_pro: '300 DPI (Pro)',
+    batch_btn: 'Lote',
+    batch_title: 'Firmar PDF por lotes',
+    batch_badge: 'Pro',
+    batch_lead: 'Pon varios PDF en una cola, estampa la misma firma en cada uno y descárgalos juntos en un solo ZIP. Todo ocurre en tu navegador.',
+    batch_locked_t: 'La firma por lotes es una función Pro',
+    batch_locked_d: 'Añade muchos PDF a una cola, coloca la misma firma en cada uno, aplánalos y descárgalo todo en un solo ZIP.',
+    batch_add: 'Añadir PDF',
+    batch_add_hint: 'Elige uno o más PDF (hasta 20). No se sube nada.',
+    batch_queue_title: 'Cola',
+    batch_empty: 'Todavía no hay PDF en la cola.',
+    batch_remove: 'Quitar',
+    batch_signature: 'Firma',
+    batch_sig_none: 'Sin firma (solo aplanar)',
+    batch_sig_new: 'Nueva firma…',
+    batch_sig_no_saved: 'Aún no hay firmas guardadas: crea una con «Nueva firma…» o guarda una desde la herramienta de firma.',
+    batch_sig_for_batch: 'Elige la firma que se estampará en cada PDF de la cola.',
+    batch_sig_selected: 'Firma seleccionada para el lote.',
+    batch_page: 'Página',
+    batch_page_last: 'Última página',
+    batch_page_first: 'Primera página',
+    batch_pos: 'Posición',
+    batch_pos_br: 'Abajo a la derecha',
+    batch_pos_bc: 'Abajo al centro',
+    batch_pos_bl: 'Abajo a la izquierda',
+    batch_pos_tr: 'Arriba a la derecha',
+    batch_width: 'Ancho de la firma',
+    batch_date: 'Añadir la fecha de hoy bajo la firma',
+    batch_flatten: 'Aplanar campos del formulario',
+    batch_process: 'Firmar y procesar todos',
+    batch_zip: 'Descargar ZIP',
+    batch_clear: 'Vaciar cola',
+    batch_status_queued: 'En cola',
+    batch_status_done: 'Firmado',
+    batch_status_error: 'Error',
+    batch_processing: 'Procesando {i}/{n}: {name}…',
+    batch_done: '{n} PDF firmados: descarga el ZIP.',
+    batch_zip_done: 'Descargado {name} · {n} PDF · {size}',
+    batch_toast_added: '{n} PDF añadidos a la cola por lotes.',
+    batch_toast_need: 'Selecciona una firma primero, o elige «Sin firma» para solo aplanar.',
+    batch_need_files: 'Añade primero al menos un PDF a la cola.',
+    batch_toast_max: 'Caben hasta {n} PDF en un lote.',
     faq_cta: 'Leer las preguntas frecuentes',
-    footer_tagline: '100 % en tu navegador. Sin subidas, cuentas ni rastreo.',
+    footer_tagline: '100 % en tu navegador. Sin subidas ni cuentas. Analítica solo con tu consentimiento.',
     footer_faq: 'FAQ', footer_about: 'Acerca de', footer_privacy: 'Privacidad',
     error_not_pdf: 'Ese archivo no es un PDF. Elige un documento PDF.',
     error_empty: 'El archivo está vacío. Elige otro PDF.',
@@ -375,12 +691,87 @@ const I18N = {
     why2_t: 'Zeichnen, tippen oder Initialen', why2_d: 'Unterschrift mit Maus, Finger oder Stift zeichnen oder in Handschrift-Art tippen. Initialen automatisch erzeugen und in der Größe anpassen.',
     why3_t: 'Echte dauerhafte Schwärzung', why3_d: 'Kein schwarzer Kasten darüber. Geschwärzte Seiten werden hochauflösend in ein neues Dokument gerastert – der Originaltext verschwindet und kann nicht kopiert, gesucht oder extrahiert werden.',
     why4_t: '100 % lokal & unbegrenzt', why4_d: 'Null Uploads, keine Anmeldung, kein Wasserzeichen, keine Limits. Nicht geschwärzte Seiten behalten Vektor-Text und Schärfe; das Flatten des Formulars ist optional.',
-    pro_kicker: 'Pro', pro_title: 'SignLane Pro', pro_badge: 'Geplant',
-    pro_lead: 'Ein einmaliges $9-Upgrade für viel Papierkram – kommt später. Das kostenlose Tool bleibt kostenlos und unbegrenzt.',
-    pro1: 'Stapelverarbeitung mehrerer PDFs mit ZIP-Download', pro2: 'Zertifikatsbasierte digitale Signaturen (.p12 / .pfx, lokal verarbeitet)', pro3: 'Fertige Formularvorlagen (W-9, Mietverträge u. a.)', pro4: 'Große Dateien und 300-DPI-Schwärzung im Stapel',
-    pro_note: 'Pro ist noch nicht erhältlich. Auf dieser Seite gibt es keinen Zahlungslink.',
+    pro_kicker: 'Pro', pro_title: 'SignLane Pro', pro_badge: '$9 Einmalzahlung',
+    pro_lead: 'Einmalige $9-Lifetime-Lizenz für viel Papierkram. Das kostenlose Tool bleibt kostenlos und unbegrenzt.',
+    pro1: 'Stapel-Warteschlange für mehrere PDFs mit einem ZIP-Download', pro2: '300-DPI-Schwärzung in Druckqualität (kostenlos: 150 / 200 DPI)', pro3: 'Unbegrenzt gespeicherte Signaturen auf diesem Gerät (kostenlos: 1)', pro4: 'Ein Lizenzschlüssel gilt für alle Browser und Geräte, die du nutzt',
+    pro_note: 'Einmalzahlung · Kein Abo · Das kostenlose Tool bleibt kostenlos und unbegrenzt.',
+    pro_get: 'SignLane Pro holen — $9',
+    pro_activate_btn: 'Schon gekauft? Lizenz aktivieren',
+    pro_btn_manage: 'Lizenz verwalten',
+    pro_state_free: 'Pro ist in diesem Browser noch nicht aktiv.',
+    pro_state_active: 'Pro ist in diesem Browser aktiv · Lizenz {key}',
+    pro_modal_title: 'SignLane Pro freischalten — $9 für immer',
+    pro_modal_lead: 'Einmalzahlung. Ein Lizenzschlüssel gilt für alle Browser und Geräte, die du nutzt.',
+    pro_close: 'Dialog schließen',
+    pro_modal_buy: 'Auf Gumroad kaufen — $9',
+    pro_modal_buy_note: 'Öffnet die Gumroad-Kasse in einem neuen Tab. Dein Schlüssel steht auf der Rechnung und kommt per E-Mail.',
+    pro_modal_divider: 'Schon gekauft? Lizenz aktivieren',
+    pro_license_label: 'Lizenzschlüssel',
+    pro_license_ph: 'Gumroad-Lizenzschlüssel einfügen',
+    pro_btn_activate: 'Lizenz aktivieren',
+    pro_btn_deactivate: 'Diesen Browser deaktivieren',
+    pro_active_title: 'Pro ist in diesem Browser aktiv.',
+    pro_err_empty: 'Füge zuerst deinen Gumroad-Lizenzschlüssel ein.',
+    pro_err_short: 'Das sieht nicht nach einem Gumroad-Lizenzschlüssel aus. Füge den vollständigen Schlüssel aus der Rechnung ein.',
+    pro_verifying: 'Lizenz wird bei Gumroad geprüft…',
+    pro_err_invalid: 'Dieser Schlüssel wurde für SignLane Pro nicht erkannt. Prüfe auf Tippfehler und füge den Schlüssel aus deiner Gumroad-Rechnung ein.',
+    pro_err_network: 'Gumroad konnte zur Prüfung nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut.',
+    pro_err_refunded: 'Diese Lizenz wurde erstattet und ist nicht mehr aktiv.',
+    pro_err_chargeback: 'Diese Lizenz wurde zurückgebucht (Chargeback) und ist nicht mehr aktiv.',
+    pro_err_disputed: 'Diese Lizenz ist in einem Zahlungsstreit und nicht aktiv.',
+    pro_err_other_product: 'Dieser Schlüssel gehört zu einem anderen Produkt.',
+    pro_ok_activated: 'Pro in diesem Browser freigeschaltet. Stapel-Signieren, 300-DPI-Schwärzung und unbegrenzte Signaturen sind bereit.',
+    pro_toast_activated: 'Pro in diesem Browser freigeschaltet.',
+    pro_toast_deactivated: 'Pro in diesem Browser deaktiviert.',
+    pro_revalidate_invalid: 'Diese Pro-Lizenz ist nicht mehr gültig. Bitte prüfe deine Gumroad-Rechnung.',
+    pro_gate_dpi: '300-DPI-Schwärzung ist eine Pro-Funktion — das kostenlose Tool rastert mit 150 oder 200 DPI.',
+    pro_gate_sig: 'Das kostenlose Tool speichert 1 Signatur auf diesem Gerät. Pro schaltet unbegrenzte gespeicherte Signaturen frei.',
+    sig_limit_free: 'Kostenlos: 1 gespeicherte Signatur auf diesem Gerät · Pro: unbegrenzt',
+    sig_limit_pro: 'Pro: unbegrenzt gespeicherte Signaturen',
+    dpi_300_pro: '300 DPI (Pro)',
+    batch_btn: 'Stapel',
+    batch_title: 'PDFs im Stapel signieren',
+    batch_badge: 'Pro',
+    batch_lead: 'Mehrere PDFs in eine Warteschlange legen, dieselbe Signatur auf jedes stempeln und alle als ein ZIP herunterladen. Alles passiert in deinem Browser.',
+    batch_locked_t: 'Stapel-Signieren ist eine Pro-Funktion',
+    batch_locked_d: 'Viele PDFs in eine Warteschlange legen, dieselbe Signatur auf jedes setzen, reduzieren und alles als ein ZIP herunterladen.',
+    batch_add: 'PDFs hinzufügen',
+    batch_add_hint: 'Wähle eine oder mehrere PDFs (bis 20). Nichts wird hochgeladen.',
+    batch_queue_title: 'Warteschlange',
+    batch_empty: 'Noch keine PDFs in der Warteschlange.',
+    batch_remove: 'Entfernen',
+    batch_signature: 'Signatur',
+    batch_sig_none: 'Keine Signatur (nur reduzieren)',
+    batch_sig_new: 'Neue Signatur…',
+    batch_sig_no_saved: 'Noch keine gespeicherte Signatur — erstelle eine über „Neue Signatur…“ oder speichere eine im Signatur-Tool.',
+    batch_sig_for_batch: 'Wähle die Signatur, die auf jedes PDF in der Warteschlange gestempelt wird.',
+    batch_sig_selected: 'Signatur für den Stapel ausgewählt.',
+    batch_page: 'Seite',
+    batch_page_last: 'Letzte Seite',
+    batch_page_first: 'Erste Seite',
+    batch_pos: 'Position',
+    batch_pos_br: 'Unten rechts',
+    batch_pos_bc: 'Unten mittig',
+    batch_pos_bl: 'Unten links',
+    batch_pos_tr: 'Oben rechts',
+    batch_width: 'Signaturbreite',
+    batch_date: 'Heutiges Datum unter die Signatur setzen',
+    batch_flatten: 'Formularfelder reduzieren',
+    batch_process: 'Alle signieren und verarbeiten',
+    batch_zip: 'ZIP herunterladen',
+    batch_clear: 'Warteschlange leeren',
+    batch_status_queued: 'Wartet',
+    batch_status_done: 'Signiert',
+    batch_status_error: 'Fehlgeschlagen',
+    batch_processing: 'Verarbeite {i}/{n}: {name}…',
+    batch_done: '{n} PDF(s) signiert — lade das ZIP herunter.',
+    batch_zip_done: '{name} heruntergeladen · {n} PDFs · {size}',
+    batch_toast_added: '{n} PDF(s) zur Stapel-Warteschlange hinzugefügt.',
+    batch_toast_need: 'Wähle zuerst eine Signatur oder „Keine Signatur“, um nur zu reduzieren.',
+    batch_need_files: 'Füge zuerst mindestens ein PDF zur Warteschlange hinzu.',
+    batch_toast_max: 'In einen Stapel passen bis zu {n} PDFs.',
     faq_cta: 'FAQ lesen',
-    footer_tagline: '100 % im Browser. Keine Uploads, kein Konto, kein Tracking.',
+    footer_tagline: '100 % im Browser. Keine Uploads, kein Konto. Analyse nur mit deiner Zustimmung.',
     footer_faq: 'FAQ', footer_about: 'Über uns', footer_privacy: 'Datenschutz',
     error_not_pdf: 'Diese Datei ist kein PDF. Bitte ein PDF-Dokument wählen.',
     error_empty: 'Die Datei ist leer. Bitte ein anderes PDF wählen.',
@@ -474,6 +865,22 @@ const S = {
   sigDrawing: null,
   sigInitialsTouched: false,
   skipEditSnapshot: false,
+  sigForBatch: false,
+};
+
+let pro = { active: false, key: '', email: '', activatedAt: 0, checkedAt: 0 };
+let revalidatedThisLoad = false;
+const batch = {
+  items: [],            // { id, name, size, bytes, status: 'queued' | 'done' | 'error', error, outBytes, outName }
+  sig: null,            // { dataUrl, aspect, kind } placed on each queued PDF
+  sigChosen: false,
+  page: 'last',         // 'last' | 'first'
+  pos: 'br',            // 'br' | 'bc' | 'bl' | 'tr'
+  widthPt: 160,
+  addDate: false,
+  flatten: true,
+  processing: false,
+  seq: 1,
 };
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -492,7 +899,14 @@ function cacheEls() {
     'sigModal', 'sigTitle', 'sigClose', 'sigCancel', 'sigUse', 'sigPad', 'sigClear', 'sigDrawError',
     'sigPaneDraw', 'sigPaneType', 'sigTypePreview', 'sigNameInput', 'sigInitialsRow', 'sigInitialsInput',
     'sigFontSelect', 'sigRemember', 'sigSavedWrap', 'sigSavedList', 'sigDrawHint',
-    'sigTabDraw', 'sigTabType',
+    'sigTabDraw', 'sigTabType', 'sigLimitNote',
+    'toolBatch', 'dropBatchBtn', 'batchPanel', 'batchClose', 'batchLocked', 'batchApp', 'batchActivate',
+    'batchInput', 'batchAddBtn', 'batchSigList', 'batchSigHint', 'batchSigNew', 'batchPage', 'batchPos',
+    'batchWidth', 'batchWidthVal', 'batchDate', 'batchFlatten', 'batchList', 'batchCount',
+    'batchProcess', 'batchZip', 'batchClear', 'batchStatus',
+    'proModal', 'proModalClose', 'proModalTitle', 'proGateNote', 'modalBuyBtn', 'modalActivate',
+    'licenseKeyInput', 'btnActivate', 'licenseStatus', 'modalActive', 'modalActiveKey', 'btnDeactivate',
+    'proState', 'proBuyBtn', 'proActivateBtn',
   ];
   ids.forEach(id => { els[id] = document.getElementById(id); });
 }
@@ -594,6 +1008,7 @@ function setLang(lang) {
   updateFileMeta();
   updateFlattenUI();
   applySigModalI18n();
+  applyProState();
   if (S.elements.some(e => e.kind === 'date')) {
     // Dates stamped earlier keep their text; only new stamps use the new locale.
   }
@@ -740,6 +1155,7 @@ async function loadPdfBytes(bytes, name) {
   updateFlattenUI();
   updateUndoBtn();
   showToast(t('toast_loaded', { name: S.fileName, pages: S.pages.length, fields: S.fieldMeta.length }));
+  track('pdf_loaded', { pages: S.pages.length, form_fields: S.fieldMeta.length });
 }
 
 function updateFileMeta() {
@@ -1565,6 +1981,7 @@ function onRedactEnd() {
   renderAnnotations(); renderAnnList(); updateFlattenUI();
   select(el.id);
   showToast(t('toast_redact_added'));
+  track('redaction_applied', { page: el.pageIndex + 1, dpi: S.dpi });
 }
 
 function placeSignature(sig, pageIndex, fx, fy) {
@@ -1582,17 +1999,12 @@ function placeSignature(sig, pageIndex, fx, fy) {
     widthPt, aspect: sig.aspect || 2.5, dataUrl: sig.dataUrl,
   };
   S.elements.push(el);
-  if (sig.remember) {
-    const exists = S.savedSigs.some(s => s.dataUrl === sig.dataUrl);
-    if (!exists) {
-      S.savedSigs.push({ dataUrl: sig.dataUrl, aspect: sig.aspect, kind: sig.kind });
-      persistSavedSignatures();
-    }
-  }
+  if (sig.remember) saveSignatureIfAllowed(sig);
   pushHistorySnapshot(snap);
   disarmTool();
   renderAnnotations(); renderAnnList(); updateFlattenUI();
   select(el.id);
+  track('signature_placed', { kind: el.kind, page: pageIndex + 1, pro: !!pro.active });
 }
 
 /* ====================================================================== */
@@ -1613,6 +2025,7 @@ function setTool(tool) {
   if (S.activeTool === tool) { disarmTool(); return; }
   if (tool === 'signature' || tool === 'initials') {
     S.activeTool = tool;
+    S.sigForBatch = false;
     updateToolButtons();
     openSigModal(tool === 'initials' ? 'initials' : 'signature');
     return;
@@ -1775,6 +2188,7 @@ function openSigModal(mode) {
 
 function closeSigModal() {
   if (els.sigModal) els.sigModal.hidden = true;
+  S.sigForBatch = false;
   S.pendingSigField = null;
   if (S.activeTool === 'signature' || S.activeTool === 'initials') {
     // toolbar armed but modal canceled → disarm
@@ -2057,6 +2471,23 @@ async function onSigUse() {
   }
   sig.kind = S.sigMode;
   sig.remember = !!els.sigRemember.checked;
+  if (S.sigForBatch) {
+    // Signature created from the Batch panel: keep it in the device slots and select it for the queue.
+    S.sigForBatch = false;
+    if (!S.savedSigs.some(s => s.dataUrl === sig.dataUrl)) {
+      S.savedSigs.push({ dataUrl: sig.dataUrl, aspect: sig.aspect, kind: sig.kind });
+      persistSavedSignatures();
+    }
+    batch.sig = { dataUrl: sig.dataUrl, aspect: sig.aspect, kind: sig.kind };
+    batch.sigChosen = true;
+    els.sigModal.hidden = true;
+    if (S.sigTab === 'draw') clearSigPad();
+    els.sigNameInput.value = '';
+    els.sigInitialsInput.value = '';
+    renderBatchUI();
+    showToast(t('batch_sig_selected'));
+    return;
+  }
   S.pendingSig = sig;
   const sigField = S.pendingSigField;
   els.sigModal.hidden = true;
@@ -2076,13 +2507,14 @@ async function onSigUse() {
     const hFrac = ((widthPt / pi.dispWpt) * pi.cssW / sig.aspect) / pi.cssH;
     if (hFrac <= d.fh) el.y = clamp(d.fy + (d.fh - hFrac) / 2, 0, 1);
     S.elements.push(el);
-    if (sig.remember) { S.savedSigs.push({ dataUrl: sig.dataUrl, aspect: sig.aspect, kind: sig.kind }); persistSavedSignatures(); }
+    if (sig.remember) saveSignatureIfAllowed(sig);
     pushHistorySnapshot(snap);
     S.activeTool = null;
     S.pendingSig = null;
     updateToolButtons(); updateHint();
     renderAnnotations(); renderAnnList(); updateFlattenUI();
     select(el.id);
+    track('signature_placed', { kind: el.kind, page: sigField.pageIndex + 1, pro: !!pro.active });
     return;
   }
   // arm placement tool
@@ -2165,6 +2597,622 @@ function renderSavedSignatures() {
     wrap.appendChild(del);
     els.sigSavedList.appendChild(wrap);
   });
+}
+
+/* ====================================================================== */
+/*  Pro license (Gumroad) + feature gates                                 */
+/* ====================================================================== */
+
+function maskKey(key) {
+  const k = String(key || '');
+  if (k.length <= 8) return '••••';
+  return `${k.slice(0, 4)}…${k.slice(-4)}`;
+}
+
+function saveSignatureIfAllowed(sig) {
+  if (!sig || !sig.remember) return { saved: false, gated: false };
+  const exists = S.savedSigs.some(s => s.dataUrl === sig.dataUrl);
+  if (exists) return { saved: true, gated: false };
+  if (!pro.active && S.savedSigs.length >= FREE_SAVED_SIG_LIMIT) {
+    track('pro_gate_click', { feature: 'saved_signatures' });
+    showToast(t('pro_gate_sig'));
+    openProModal('saved_signatures', t('pro_gate_sig'));
+    return { saved: false, gated: true };
+  }
+  S.savedSigs.push({ dataUrl: sig.dataUrl, aspect: sig.aspect, kind: sig.kind });
+  persistSavedSignatures();
+  track('signature_saved', { count: S.savedSigs.length, pro: !!pro.active });
+  return { saved: true, gated: false };
+}
+
+function readStoredLicense() {
+  try {
+    const raw = localStorage.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (d && typeof d.key === 'string' && d.key && d.productId === GUMROAD_PRODUCT_ID) return d;
+  } catch (_) { /* corrupt or blocked storage */ }
+  return null;
+}
+
+function persistLicense() {
+  try {
+    localStorage.setItem(PRO_STORAGE_KEY, JSON.stringify({
+      key: pro.key, productId: GUMROAD_PRODUCT_ID, email: pro.email || '',
+      activatedAt: pro.activatedAt, checkedAt: pro.checkedAt,
+    }));
+  } catch (_) { /* private mode — Pro stays active for this tab only */ }
+}
+
+async function verifyLicenseWithGumroad(key) {
+  const body = new URLSearchParams();
+  body.set('product_id', GUMROAD_PRODUCT_ID);
+  body.set('license_key', key);
+  body.set('increment_uses_count', 'false');
+  const res = await fetch(GUMROAD_VERIFY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+  let data = null;
+  try { data = await res.json(); } catch (_) { data = null; }
+  return { status: res.status, data };
+}
+
+function licensePurchaseProblem(p) {
+  if (!p) return null;
+  if (p.refunded) return t('pro_err_refunded');
+  if (p.chargebacked) return t('pro_err_chargeback');
+  if (p.disputed) return t('pro_err_disputed');
+  if (p.product_id && p.product_id !== GUMROAD_PRODUCT_ID) return t('pro_err_other_product');
+  return null;
+}
+
+function setLicenseStatus(message, kind) {
+  if (!els.licenseStatus) return;
+  els.licenseStatus.textContent = message || '';
+  els.licenseStatus.className = 'license-status' + (kind ? ' is-' + kind : '');
+}
+
+function applyProState() {
+  const on = !!pro.active;
+  document.body.classList.toggle('pro-active', on);
+  const opt300 = els.dpiSelect ? els.dpiSelect.querySelector('option[value="300"]') : null;
+  if (opt300) opt300.textContent = on ? '300 DPI' : t('dpi_300_pro');
+  if (!on && S.dpi === 300) {
+    S.dpi = 200;
+    if (els.dpiSelect) els.dpiSelect.value = '200';
+  }
+  if (els.proState) {
+    els.proState.textContent = on ? t('pro_state_active', { key: maskKey(pro.key) }) : t('pro_state_free');
+    els.proState.classList.toggle('is-active', on);
+  }
+  if (els.proActivateBtn) els.proActivateBtn.textContent = on ? t('pro_btn_manage') : t('pro_activate_btn');
+  if (els.modalActivate) els.modalActivate.hidden = on;
+  if (els.modalActive) els.modalActive.hidden = !on;
+  if (els.modalActiveKey) {
+    els.modalActiveKey.textContent = on
+      ? `License: ${maskKey(pro.key)}${pro.email ? ' · ' + pro.email : ''}${pro.activatedAt ? ' · activated ' + new Date(pro.activatedAt).toLocaleDateString() : ''}`
+      : '';
+  }
+  if (els.sigLimitNote) els.sigLimitNote.textContent = on ? t('sig_limit_pro') : t('sig_limit_free');
+  renderBatchUI();
+}
+
+async function activateLicense(rawKey) {
+  const key = String(rawKey || '').trim();
+  if (!key) { setLicenseStatus(t('pro_err_empty'), 'error'); return; }
+  if (key.length < 8) { setLicenseStatus(t('pro_err_short'), 'error'); return; }
+  setLicenseStatus(t('pro_verifying'), 'pending');
+  if (els.btnActivate) els.btnActivate.disabled = true;
+  try {
+    const { data } = await verifyLicenseWithGumroad(key);
+    if (data && data.success === true) {
+      const p = data.purchase || {};
+      const problem = licensePurchaseProblem(p);
+      if (problem) {
+        setLicenseStatus(problem, 'error');
+        track('pro_activate', { result: 'inactive' });
+        return;
+      }
+      const now = Date.now();
+      pro = { active: true, key, email: p.email || '', activatedAt: now, checkedAt: now };
+      persistLicense();
+      applyProState();
+      setLicenseStatus(t('pro_ok_activated'), 'success');
+      showToast(t('pro_toast_activated'));
+      track('pro_activate', { result: 'success' });
+      if (els.licenseKeyInput) els.licenseKeyInput.value = '';
+    } else {
+      setLicenseStatus(t('pro_err_invalid'), 'error');
+      track('pro_activate', { result: 'invalid' });
+    }
+  } catch (_) {
+    setLicenseStatus(t('pro_err_network'), 'error');
+    track('pro_activate', { result: 'error' });
+  } finally {
+    if (els.btnActivate) els.btnActivate.disabled = false;
+  }
+}
+
+function deactivatePro(silent) {
+  pro = { active: false, key: '', email: '', activatedAt: 0, checkedAt: 0 };
+  try { localStorage.removeItem(PRO_STORAGE_KEY); } catch (_) { /* ignore */ }
+  applyProState();
+  setLicenseStatus('', '');
+  if (!silent) {
+    showToast(t('pro_toast_deactivated'));
+    track('pro_deactivate', {});
+  }
+}
+
+async function revalidateLicense() {
+  if (!pro.active || revalidatedThisLoad) return;
+  revalidatedThisLoad = true;
+  try {
+    const { data } = await verifyLicenseWithGumroad(pro.key);
+    if (data && data.success === true) {
+      const problem = licensePurchaseProblem(data.purchase || {});
+      if (problem) { deactivatePro(true); showToast(problem); return; }
+      pro.checkedAt = Date.now();
+      persistLicense();
+    } else if (data && data.success === false) {
+      deactivatePro(true);
+      showToast(t('pro_revalidate_invalid'));
+    }
+  } catch (_) { /* offline — keep the locally verified license */ }
+}
+
+function initPro() {
+  const stored = readStoredLicense();
+  if (stored) {
+    pro = { active: true, key: stored.key, email: stored.email || '', activatedAt: stored.activatedAt || 0, checkedAt: stored.checkedAt || 0 };
+  }
+  applyProState();
+  if (pro.active && Date.now() - (pro.checkedAt || 0) > PRO_RECHECK_MS) revalidateLicense();
+}
+
+function openProModal(source, gateMsg) {
+  if (!els.proModal) return;
+  els.proModal.hidden = false;
+  if (els.proGateNote) {
+    if (gateMsg) { els.proGateNote.textContent = gateMsg; els.proGateNote.hidden = false; }
+    else { els.proGateNote.textContent = ''; els.proGateNote.hidden = true; }
+  }
+  setLicenseStatus('', '');
+  applyProState();
+  if (!pro.active && els.licenseKeyInput) setTimeout(() => { try { els.licenseKeyInput.focus(); } catch (_) { /* noop */ } }, 60);
+}
+
+function closeProModal() {
+  if (els.proModal) els.proModal.hidden = true;
+}
+
+/* ====================================================================== */
+/*  Pro: batch queue (multiple PDFs → one ZIP)                            */
+/* ====================================================================== */
+
+function openBatchPanel(source) {
+  if (!els.batchPanel) return;
+  if (!pro.active) {
+    track('pro_gate_click', { feature: 'batch' });
+    openProModal(source || 'batch', t('batch_locked_d'));
+    return;
+  }
+  if (!batch.sigChosen && S.savedSigs.length) { batch.sig = S.savedSigs[0]; batch.sigChosen = true; }
+  els.batchPanel.hidden = false;
+  els.dropzone.hidden = true;
+  els.workspace.hidden = true;
+  renderBatchUI();
+  track('batch_open', { files: batch.items.length });
+}
+
+function closeBatchPanel() {
+  if (!els.batchPanel) return;
+  els.batchPanel.hidden = true;
+  if (S.bytes) els.workspace.hidden = false;
+  else els.dropzone.hidden = false;
+}
+
+function renderBatchSigs() {
+  const list = els.batchSigList;
+  if (!list) return;
+  list.innerHTML = '';
+  const makeChip = (label, sig, selected) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'batch-sig-chip' + (selected ? ' is-selected' : '');
+    btn.dataset.batchSig = sig ? 'saved' : 'none';
+    btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    if (sig) {
+      const img = document.createElement('img');
+      img.src = sig.dataUrl; img.alt = label;
+      btn.appendChild(img);
+    } else {
+      const span = document.createElement('span');
+      span.textContent = label;
+      btn.appendChild(span);
+    }
+    btn.addEventListener('click', () => {
+      batch.sig = sig ? { dataUrl: sig.dataUrl, aspect: sig.aspect, kind: sig.kind } : null;
+      batch.sigChosen = true;
+      renderBatchUI();
+    });
+    return btn;
+  };
+  const noneSelected = batch.sigChosen && !batch.sig;
+  list.appendChild(makeChip(t('batch_sig_none'), null, noneSelected));
+  S.savedSigs.forEach((sig, idx) => {
+    const selected = !!batch.sig && batch.sig.dataUrl === sig.dataUrl;
+    list.appendChild(makeChip(`Signature ${idx + 1}`, sig, selected));
+  });
+  if (els.batchSigHint) {
+    els.batchSigHint.textContent = (!S.savedSigs.length && !batch.sig) ? t('batch_sig_no_saved') : t('batch_sig_for_batch');
+  }
+}
+
+function renderBatchList() {
+  const list = els.batchList;
+  if (!list) return;
+  list.innerHTML = '';
+  if (els.batchCount) els.batchCount.textContent = batch.items.length ? `${batch.items.length}` : '';
+  if (!batch.items.length) {
+    const p = document.createElement('p');
+    p.className = 'panel-empty';
+    p.textContent = t('batch_empty');
+    list.appendChild(p);
+    return;
+  }
+  batch.items.forEach((item) => {
+    const row = document.createElement('div');
+    row.className = 'batch-item' + (item.status === 'done' ? ' is-done' : item.status === 'error' ? ' is-error' : '');
+    row.dataset.batchId = String(item.id);
+    const name = document.createElement('span');
+    name.className = 'batch-item-name';
+    name.textContent = item.name;
+    const size = document.createElement('span');
+    size.className = 'batch-item-size';
+    size.textContent = formatBytes(item.size);
+    const status = document.createElement('span');
+    status.className = 'batch-item-status is-' + item.status;
+    status.textContent = item.status === 'done' ? t('batch_status_done') : item.status === 'error' ? t('batch_status_error') : t('batch_status_queued');
+    if (item.status === 'error' && item.error) status.title = item.error;
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'btn-ghost batch-item-remove';
+    rm.textContent = '✕';
+    rm.setAttribute('aria-label', t('batch_remove'));
+    rm.disabled = batch.processing;
+    rm.addEventListener('click', () => {
+      if (batch.processing) return;
+      const idx = batch.items.findIndex(it => it.id === item.id);
+      if (idx >= 0) batch.items.splice(idx, 1);
+      renderBatchUI();
+    });
+    row.appendChild(name);
+    row.appendChild(size);
+    row.appendChild(status);
+    row.appendChild(rm);
+    list.appendChild(row);
+  });
+}
+
+function updateBatchButtons() {
+  if (!els.batchPanel) return;
+  const doneCount = batch.items.filter(it => it.status === 'done' && it.outBytes).length;
+  if (els.batchProcess) els.batchProcess.disabled = batch.processing || batch.items.length === 0;
+  if (els.batchZip) els.batchZip.disabled = batch.processing || doneCount === 0;
+  if (els.batchClear) els.batchClear.disabled = batch.processing || batch.items.length === 0;
+  if (els.batchAddBtn) els.batchAddBtn.disabled = batch.processing;
+}
+
+function renderBatchUI() {
+  if (!els.batchPanel) return;
+  const on = !!pro.active;
+  if (els.batchLocked) els.batchLocked.hidden = on;
+  if (els.batchApp) els.batchApp.hidden = !on;
+  if (!on) return;
+  renderBatchSigs();
+  renderBatchList();
+  updateBatchButtons();
+}
+
+async function addBatchFiles(fileList) {
+  if (!pro.active) { track('pro_gate_click', { feature: 'batch' }); openProModal('batch', t('batch_locked_d')); return; }
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const accepted = [];
+  for (const f of files) {
+    if (batch.items.length + accepted.length >= BATCH_MAX_FILES) { showToast(t('batch_toast_max', { n: BATCH_MAX_FILES })); break; }
+    if (!f || f.size === 0 || f.size > MAX_FILE_BYTES) continue;
+    const isPdf = (f.type === 'application/pdf') || /\.pdf$/i.test(f.name || '');
+    if (!isPdf) continue;
+    try {
+      const buf = new Uint8Array(await f.arrayBuffer());
+      accepted.push({ id: batch.seq++, name: f.name || 'document.pdf', size: f.size, bytes: buf, status: 'queued', error: '', outBytes: null, outName: '' });
+    } catch (_) { /* skip unreadable file */ }
+  }
+  if (accepted.length) {
+    batch.items.push(...accepted);
+    if (!batch.sigChosen && S.savedSigs.length) { batch.sig = S.savedSigs[0]; batch.sigChosen = true; }
+    track('batch_add_files', { count: accepted.length, total: batch.items.length });
+    showToast(t('batch_toast_added', { n: accepted.length }));
+  }
+  renderBatchUI();
+}
+
+function clearBatch() {
+  if (batch.processing) return;
+  batch.items = [];
+  if (els.batchStatus) els.batchStatus.textContent = '';
+  renderBatchUI();
+}
+
+// Display top-left fraction → PDF point (bottom-left origin) for a page of any rotation.
+function fracToPdfPointRaw(dispW, dispH, W, H, R, fx, fy) {
+  const dx = fx * dispW, dy = fy * dispH;
+  switch (R) {
+    case 90: return { x: dy, y: dx };
+    case 180: return { x: W - dx, y: dy };
+    case 270: return { x: W - dy, y: H - dx };
+    default: return { x: dx, y: H - dy };
+  }
+}
+
+async function processBatchItem(item) {
+  const doc = await PDFDocument.load(item.bytes.slice());
+  if (batch.flatten) {
+    try {
+      const form = doc.getForm();
+      if (form.getFields().length > 0) {
+        const maybePromise = form.flatten();
+        if (maybePromise && typeof maybePromise.then === 'function') await maybePromise;
+      }
+    } catch (err) { console.warn('batch flatten failed', err); }
+    sanitizeAnnots(doc);
+  }
+  const helv = await doc.embedFont(StandardFonts.Helvetica);
+  const pages = doc.getPages();
+  const pageIdx = batch.page === 'first' ? 0 : pages.length - 1;
+  const page = pages[pageIdx];
+  const { width: W, height: H } = page.getSize();
+  const rotation = ((page.getRotation().angle % 360) + 360) % 360;
+  const rotated = rotation % 180 === 90;
+  const dispW = rotated ? H : W;
+  const dispH = rotated ? W : H;
+  const margin = 36;
+
+  const drawDate = (baselineFracY, align) => {
+    const dateStr = formatToday(S.lang);
+    const size = 11;
+    const textW = helv.widthOfTextAtSize(dateStr, size);
+    let fx;
+    if (align === 'center') fx = 0.5 - (textW / 2) / dispW;
+    else if (align === 'left') fx = margin / dispW;
+    else fx = 1 - (margin + textW) / dispW;
+    const anchor = fracToPdfPointRaw(dispW, dispH, W, H, rotation, clamp(fx, 0, 1), baselineFracY);
+    page.drawText(dateStr, { x: anchor.x, y: anchor.y, size, font: helv, color: rgb(0, 0, 0), rotate: degrees(rotation) });
+  };
+
+  if (batch.sig && batch.sig.dataUrl) {
+    const img = await embedDataUrlPng(doc, batch.sig.dataUrl, new Map());
+    const widthPt = Math.min(Math.max(batch.widthPt, 40), Math.max(60, dispW - margin * 2));
+    const heightPt = widthPt / (batch.sig.aspect || 2.5);
+    let fx;
+    let align;
+    if (batch.pos === 'bl') { fx = margin / dispW; align = 'left'; }
+    else if (batch.pos === 'bc') { fx = clamp(0.5 - (widthPt / 2) / dispW, 0, 1); align = 'center'; }
+    else { fx = Math.max(0, 1 - (margin + widthPt) / dispW); align = 'right'; }
+    const dateGap = batch.addDate ? 20 : 0;
+    const fy = batch.pos === 'tr'
+      ? Math.max(0, 1 - (margin + heightPt) / dispH)
+      : (margin + dateGap) / dispH;
+    const heightFrac = heightPt / dispH;
+    const anchor = fracToPdfPointRaw(dispW, dispH, W, H, rotation, fx, fy + heightFrac);
+    page.drawImage(img, { x: anchor.x, y: anchor.y, width: widthPt, height: heightPt, rotate: degrees(rotation) });
+    if (batch.addDate) {
+      if (batch.pos === 'tr') drawDate(Math.max(0, 1 - (margin + heightPt + 16) / dispH), align);
+      else drawDate((margin + 9) / dispH, align);
+    }
+  } else if (batch.addDate) {
+    const align = batch.pos === 'bl' ? 'left' : (batch.pos === 'bc' ? 'center' : 'right');
+    drawDate(batch.pos === 'tr' ? Math.max(0, 1 - (margin + 9) / dispH) : (margin + 9) / dispH, align);
+  }
+
+  doc.setProducer('SignLane (browser-local)');
+  doc.setCreator('SignLane — local PDF filler, signer & redactor');
+  doc.setCreationDate(new Date());
+  doc.setModificationDate(new Date());
+  return await doc.save();
+}
+
+async function processBatchAll() {
+  if (!pro.active) { track('pro_gate_click', { feature: 'batch' }); openProModal('batch', t('batch_locked_d')); return; }
+  if (batch.processing) return;
+  if (!batch.items.length) { showToast(t('batch_need_files')); return; }
+  if (!batch.sig && !batch.sigChosen) { showToast(t('batch_toast_need')); return; }
+  batch.processing = true;
+  updateBatchButtons();
+  track('batch_start', { files: batch.items.length, signature: !!batch.sig, date: !!batch.addDate, flatten: !!batch.flatten });
+  let okCount = 0;
+  try {
+    for (let i = 0; i < batch.items.length; i++) {
+      const item = batch.items[i];
+      if (els.batchStatus) els.batchStatus.textContent = t('batch_processing', { i: i + 1, n: batch.items.length, name: item.name });
+      await new Promise(r => setTimeout(r, 15));
+      try {
+        const out = await processBatchItem(item);
+        item.outBytes = out;
+        item.outName = (item.name || 'document.pdf').replace(/\.pdf$/i, '') + '-signlane.pdf';
+        item.status = 'done';
+        item.error = '';
+        okCount++;
+      } catch (err) {
+        console.warn('batch item failed', item.name, err);
+        item.status = 'error';
+        item.error = (err && err.message) ? err.message : String(err);
+      }
+      renderBatchList();
+    }
+  } finally {
+    batch.processing = false;
+  }
+  if (els.batchStatus) els.batchStatus.textContent = okCount ? t('batch_done', { n: okCount }) : t('export_failed', { msg: '' });
+  track('batch_complete', { files: batch.items.length, processed: okCount, signature: !!batch.sig });
+  updateBatchButtons();
+  if (okCount) showToast(t('batch_done', { n: okCount }));
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) { /* ignore */ } }, 60000);
+}
+
+async function downloadBatchZip() {
+  const done = batch.items.filter(it => it.status === 'done' && it.outBytes);
+  if (!done.length || batch.processing) return;
+  if (els.batchZip) els.batchZip.disabled = true;
+  try {
+    const used = new Set();
+    const entries = done.map(it => {
+      let name = it.outName || 'document-signlane.pdf';
+      const base = name.replace(/\.pdf$/i, '');
+      let n = 2;
+      while (used.has(name.toLowerCase())) { name = `${base}-${n++}.pdf`; }
+      used.add(name.toLowerCase());
+      return { name, data: it.outBytes };
+    });
+    const zipBytes = await buildZip(entries);
+    triggerDownload(new Blob([zipBytes], { type: 'application/zip' }), 'signlane-batch.zip');
+    const msg = t('batch_zip_done', { name: 'signlane-batch.zip', n: entries.length, size: formatBytes(zipBytes.length) });
+    if (els.batchStatus) els.batchStatus.textContent = msg;
+    showToast(msg);
+    track('zip_download', { file_count: entries.length, bytes: zipBytes.length, pro: true });
+  } catch (err) {
+    console.warn('batch zip failed', err);
+    if (els.batchStatus) els.batchStatus.textContent = t('export_failed', { msg: (err && err.message) || String(err) });
+    track('zip_download', { result: 'error' });
+  } finally {
+    updateBatchButtons();
+  }
+}
+
+/* ---------- local ZIP writer (Store/Deflate, no dependencies) ---------- */
+let CRC_TABLE = null;
+function crcTable() {
+  if (CRC_TABLE) return CRC_TABLE;
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  CRC_TABLE = table;
+  return table;
+}
+
+function crc32(bytes) {
+  const table = crcTable();
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xFF];
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function dosDateTime(d) {
+  const time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((Math.floor(d.getSeconds() / 2)) & 31);
+  const date = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+  return { time, date };
+}
+
+async function deflateRaw(bytes) {
+  if (typeof CompressionStream === 'undefined' || typeof Response === 'undefined') return null;
+  try {
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  } catch (_) { return null; }
+}
+
+async function buildZip(entries) {
+  const encoder = new TextEncoder();
+  const stamp = dosDateTime(new Date());
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  for (let i = 0; i < entries.length; i++) {
+    const nameBytes = encoder.encode(entries[i].name);
+    const raw = entries[i].data;
+    const crc = crc32(raw);
+    let method = 0;
+    let payload = raw;
+    if (raw.length > 512) {
+      const deflated = await deflateRaw(raw);
+      if (deflated && deflated.length < raw.length) { method = 8; payload = deflated; }
+    }
+    const local = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, method, true);
+    lv.setUint16(10, stamp.time, true);
+    lv.setUint16(12, stamp.date, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, payload.length, true);
+    lv.setUint32(22, raw.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    local.set(nameBytes, 30);
+    parts.push(local, payload);
+
+    const cd = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, method, true);
+    cv.setUint16(12, stamp.time, true);
+    cv.setUint16(14, stamp.date, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, payload.length, true);
+    cv.setUint32(24, raw.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+    central.push(cd);
+    offset += local.length + payload.length;
+  }
+  let centralSize = 0;
+  for (let j = 0; j < central.length; j++) centralSize += central[j].length;
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+  const total = offset + centralSize + eocd.length;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (let p = 0; p < parts.length; p++) { out.set(parts[p], pos); pos += parts[p].length; }
+  for (let q = 0; q < central.length; q++) { out.set(central[q], pos); pos += central[q].length; }
+  out.set(eocd, pos);
+  return out;
 }
 
 /* ====================================================================== */
@@ -2504,6 +3552,13 @@ async function exportPdf() {
       : t('export_done', { name: outName, pages: S.pages.length, size: sizeStr });
     setExportResult(msg, false);
     showToast(t('download') + ' ✓');
+    track('pdf_exported', {
+      pages: S.pages.length,
+      redacted_pages: redactedCount,
+      dpi: S.dpi,
+      pro: !!pro.active,
+      with_signature: S.elements.some(e => e.kind === 'signature' || e.kind === 'initials'),
+    });
   } catch (err) {
     console.error('export failed', err);
     const msg = t('export_failed', { msg: (err && err.message) ? err.message : String(err) });
@@ -2580,7 +3635,19 @@ function bindEvents() {
   els.hintCancel.addEventListener('click', () => { disarmTool(); });
 
   els.flattenToggle.addEventListener('change', () => { S.flatten = els.flattenToggle.checked; updateFlattenUI(); });
-  els.dpiSelect.addEventListener('change', () => { S.dpi = Number(els.dpiSelect.value) || 200; });
+  els.dpiSelect.addEventListener('change', () => {
+    const want = Number(els.dpiSelect.value) || 200;
+    if (want === 300 && !pro.active) {
+      // 300 DPI redaction is a Pro feature: revert the select and open the license modal.
+      const back = S.dpi === 300 ? 200 : S.dpi;
+      els.dpiSelect.value = String(back);
+      S.dpi = back;
+      track('pro_gate_click', { feature: 'dpi_300' });
+      openProModal('dpi_300', t('pro_gate_dpi'));
+      return;
+    }
+    S.dpi = want;
+  });
   els.downloadBtn.addEventListener('click', exportPdf);
   els.closeBtn.addEventListener('click', () => {
     if (S.busy) return;
@@ -2589,6 +3656,47 @@ function bindEvents() {
     els.dropzone.hidden = false;
     setLoadError('');
   });
+
+  // Pro license modal & CTA tracking
+  if (els.proActivateBtn) els.proActivateBtn.addEventListener('click', () => openProModal('section_activate'));
+  if (els.proModalClose) els.proModalClose.addEventListener('click', closeProModal);
+  if (els.proModal) els.proModal.addEventListener('pointerdown', (ev) => { if (ev.target === els.proModal) closeProModal(); });
+  if (els.btnActivate) els.btnActivate.addEventListener('click', () => activateLicense(els.licenseKeyInput ? els.licenseKeyInput.value : ''));
+  if (els.licenseKeyInput) els.licenseKeyInput.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') { ev.preventDefault(); activateLicense(els.licenseKeyInput.value); }
+  });
+  if (els.btnDeactivate) els.btnDeactivate.addEventListener('click', () => deactivatePro(false));
+  document.addEventListener('click', (ev) => {
+    const buy = ev.target && ev.target.closest ? ev.target.closest('[data-pro-buy]') : null;
+    if (buy) track('pro_cta_click', { placement: buy.getAttribute('data-pro-buy') || 'unknown' });
+  });
+
+  // Batch queue (Pro)
+  if (els.toolBatch) els.toolBatch.addEventListener('click', () => openBatchPanel('toolbar'));
+  if (els.dropBatchBtn) els.dropBatchBtn.addEventListener('click', () => openBatchPanel('dropzone'));
+  if (els.batchClose) els.batchClose.addEventListener('click', closeBatchPanel);
+  if (els.batchActivate) els.batchActivate.addEventListener('click', () => openProModal('batch_activate'));
+  if (els.batchAddBtn) els.batchAddBtn.addEventListener('click', () => { if (els.batchInput) els.batchInput.click(); });
+  if (els.batchInput) els.batchInput.addEventListener('change', async () => {
+    await addBatchFiles(els.batchInput.files);
+    els.batchInput.value = '';
+  });
+  if (els.batchSigNew) els.batchSigNew.addEventListener('click', () => {
+    if (!pro.active) { openProModal('batch', t('batch_locked_d')); return; }
+    S.sigForBatch = true;
+    openSigModal('signature');
+  });
+  if (els.batchPage) els.batchPage.addEventListener('change', () => { batch.page = els.batchPage.value === 'first' ? 'first' : 'last'; });
+  if (els.batchPos) els.batchPos.addEventListener('change', () => { batch.pos = els.batchPos.value || 'br'; });
+  if (els.batchWidth) els.batchWidth.addEventListener('input', () => {
+    batch.widthPt = Number(els.batchWidth.value) || 160;
+    if (els.batchWidthVal) els.batchWidthVal.textContent = `${batch.widthPt} pt`;
+  });
+  if (els.batchDate) els.batchDate.addEventListener('change', () => { batch.addDate = !!els.batchDate.checked; });
+  if (els.batchFlatten) els.batchFlatten.addEventListener('change', () => { batch.flatten = !!els.batchFlatten.checked; });
+  if (els.batchProcess) els.batchProcess.addEventListener('click', processBatchAll);
+  if (els.batchZip) els.batchZip.addEventListener('click', downloadBatchZip);
+  if (els.batchClear) els.batchClear.addEventListener('click', clearBatch);
 
   // Sidebar fields & annotations
   els.fieldsList.addEventListener('input', onFieldsListInput);
@@ -2634,6 +3742,7 @@ function bindEvents() {
     const tag = (ev.target && ev.target.tagName) || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable);
     if (ev.key === 'Escape') {
+      if (els.proModal && !els.proModal.hidden) { closeProModal(); return; }
       if (!els.sigModal.hidden) { closeSigModal(); return; }
       if (S.activeTool) { disarmTool(); return; }
       if (S.selectedId != null) select(null);
@@ -2682,8 +3791,9 @@ function init() {
   updateUndoBtn();
   updateFlattenUI();
   S.dpi = Number(els.dpiSelect?.value) || 200;
+  initPro();
   // Warm the body font in the background? No — lazy-load only when Korean text is used.
-  window.__signlane = { S, exportPdf, loadPdfBytes };
+  window.__signlane = { S, exportPdf, loadPdfBytes, pro: () => pro, batch, activateLicense, openProModal, closeProModal, processBatchAll, downloadBatchZip };
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
