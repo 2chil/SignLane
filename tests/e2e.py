@@ -315,12 +315,14 @@ async def main():
         locs = [el.text for el in root_xml.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
         lastmods = [el.text for el in root_xml.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}lastmod")]
         LONGT_TAIL = ["sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html", "free-pdf-signer-no-upload.html",
-                      "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]
+                      "smallpdf-alternative.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]
         LONGTAIL_CTA = {t: 'index.html#tool' for t in LONGT_TAIL[:5]}
-        LONGTAIL_CTA.update({"merge-pdf.html": "index.html?mode=merge#tool", "split-pdf.html": "index.html?mode=split#tool", "compress-pdf.html": "index.html?mode=compress#tool"})
-        check("sitemap lists 12 live URLs incl. 8 long-tail pages", len(locs) == 12 and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs)
+        LONGTAIL_CTA.update({"smallpdf-alternative.html": "index.html#tool", "merge-pdf.html": "index.html?mode=merge#tool", "split-pdf.html": "index.html?mode=split#tool", "compress-pdf.html": "index.html?mode=compress#tool"})
+        check("sitemap lists 13 live URLs incl. 9 long-tail pages", len(locs) == 13 and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs)
               and all(f"https://signlane.runlocaltools.com/{t}" in locs for t in LONGT_TAIL), str(locs))
-        check("sitemap lastmod is 2026-12-22 for every URL", len(lastmods) == 12 and all(d == "2026-12-22" for d in lastmods), str(set(lastmods)))
+        mod_urls = {"https://signlane.runlocaltools.com/" + t for t in ["", "sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "smallpdf-alternative.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]}
+        expect_lastmod = ["2026-12-24" if u in mod_urls else "2026-12-22" for u in locs]
+        check("sitemap lastmod: 2026-12-24 for new/updated URLs, 2026-12-22 otherwise", len(lastmods) == 13 and lastmods == expect_lastmod, str(list(zip(locs, lastmods))))
         for path in ["/assets/consent.js"] + [f"/{t}" for t in LONGT_TAIL]:
             resp = urllib.request.urlopen(base + path)
             check(f"GET {path} → 200", resp.status == 200, f"status={resp.status}")
@@ -341,8 +343,8 @@ async def main():
             if t in ("merge-pdf.html", "split-pdf.html", "compress-pdf.html"):
                 check(f"pSEO {t}: HowTo + WebPage JSON-LD and tool-mode CTA present", "HowTo" in types and "WebPage" in types and f'href="{LONGTAIL_CTA[t]}"' in html, str(types))
         faq_html = (ROOT / "faq.html").read_text(encoding="utf-8")
-        check("faq links to all 8 long-tail guides", all(f'href="{t}"' in faq_html for t in LONGT_TAIL))
-        check("index links to all 8 long-tail guides", all(f'href="{t}"' in index_html for t in LONGT_TAIL))
+        check("faq links to all 9 long-tail guides", all(f'href="{t}"' in faq_html for t in LONGT_TAIL))
+        check("index links to all 9 long-tail guides", all(f'href="{t}"' in index_html for t in LONGT_TAIL))
         HTML_PAGES = sorted(p.name for p in ROOT.glob("*.html"))
         ECOSYSTEM_LINKS = ["https://runlocaltools.com/", "https://snipbg.runlocaltools.com/", "https://textorbit.runlocaltools.com/",
                            "https://saveimageas.runlocaltools.com/", "https://gridtosheet.runlocaltools.com/"]

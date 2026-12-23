@@ -56,9 +56,9 @@ GA_SUFFIXES = ("google-analytics.com", "analytics.google.com", "googletagmanager
 GUMROAD_VERIFY_URL = "https://api.gumroad.com/v2/licenses/verify"
 GUMROAD_PRODUCT_URL = "https://2chil.gumroad.com/l/signlane-pro"
 LONGT_TAIL = ["sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html", "free-pdf-signer-no-upload.html",
-              "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]
+              "smallpdf-alternative.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]
 LONGTAIL_CTA = {t: "index.html#tool" for t in LONGT_TAIL[:5]}
-LONGTAIL_CTA.update({"merge-pdf.html": "index.html?mode=merge#tool", "split-pdf.html": "index.html?mode=split#tool", "compress-pdf.html": "index.html?mode=compress#tool"})
+LONGTAIL_CTA.update({"smallpdf-alternative.html": "index.html#tool", "merge-pdf.html": "index.html?mode=merge#tool", "split-pdf.html": "index.html?mode=split#tool", "compress-pdf.html": "index.html?mode=compress#tool"})
 HTML_PAGES = ["index.html", "faq.html", "about.html", "privacy.html", "404.html", *LONGT_TAIL]
 results = []
 
@@ -234,7 +234,7 @@ async def main():
                  "assets/vendor/fonts/NanumGothic-Regular.ttf",
                  "assets/samples/sample-form.pdf", "assets/samples/sample-plain.pdf", "assets/samples/sample-rotated.pdf",
                  "assets/consent.js", "sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html",
-                 "free-pdf-signer-no-upload.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]:
+                 "free-pdf-signer-no-upload.html", "smallpdf-alternative.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]:
         try:
             code, body = fetch(path)
         except Exception as e:  # noqa
@@ -254,8 +254,10 @@ async def main():
     root = ET.fromstring(fetch("sitemap.xml")[1].decode("utf-8"))
     locs = [el.text for el in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
     lastmods = [el.text for el in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}lastmod")]
-    check("live sitemap has 12 URLs incl. 8 long-tail pages with lastmod 2026-12-22", len(locs) == 12 and len(lastmods) == 12
-          and all(d == "2026-12-22" for d in lastmods) and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs)
+    mod_urls = {"https://signlane.runlocaltools.com/" + t for t in ["", "sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "smallpdf-alternative.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]}
+    expect_lastmod = ["2026-12-24" if u in mod_urls else "2026-12-22" for u in locs]
+    check("live sitemap has 13 URLs incl. 9 long-tail pages with 2026-12-24 lastmod for new/updated URLs", len(locs) == 13 and len(lastmods) == 13
+          and lastmods == expect_lastmod and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs)
           and all(f"https://signlane.runlocaltools.com/{t}" in locs for t in LONGT_TAIL), str(locs))
     for t in LONGT_TAIL:
         html = fetch(t)[1].decode("utf-8", "ignore")
@@ -278,7 +280,7 @@ async def main():
     check("live robots.txt points to sitemap", "https://signlane.runlocaltools.com/sitemap.xml" in fetch("robots.txt")[1].decode("utf-8"))
     faq = fetch("faq.html")[1].decode("utf-8", "ignore")
     check("live FAQ explains permanent redaction", "permanent redaction" in faq or "permanently" in faq.lower())
-    check("live FAQ links to all 8 long-tail guides", all(f'href="{t}"' in faq for t in LONGT_TAIL))
+    check("live FAQ links to all 9 long-tail guides", all(f'href="{t}"' in faq for t in LONGT_TAIL))
     about = fetch("about.html")[1].decode("utf-8", "ignore")
     check("live About names pdf-lib and pdf.js", "pdf-lib" in about and "pdf.js" in about)
     privacy = fetch("privacy.html")[1].decode("utf-8", "ignore")
