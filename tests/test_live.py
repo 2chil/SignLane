@@ -57,8 +57,8 @@ GUMROAD_VERIFY_URL = "https://api.gumroad.com/v2/licenses/verify"
 GUMROAD_PRODUCT_URL = "https://2chil.gumroad.com/l/signlane-pro"
 LONGT_TAIL = ["sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html", "free-pdf-signer-no-upload.html",
               "smallpdf-alternative.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]
-LONGTAIL_CTA = {t: "index.html#tool" for t in LONGT_TAIL[:5]}
-LONGTAIL_CTA.update({"smallpdf-alternative.html": "index.html#tool", "merge-pdf.html": "index.html?mode=merge#tool", "split-pdf.html": "index.html?mode=split#tool", "compress-pdf.html": "index.html?mode=compress#tool"})
+LONGTAIL_CTA = {t: "/#tool" for t in LONGT_TAIL[:5]}
+LONGTAIL_CTA.update({"smallpdf-alternative.html": "/#tool", "merge-pdf.html": "/?mode=merge#tool", "split-pdf.html": "/?mode=split#tool", "compress-pdf.html": "/?mode=compress#tool"})
 HTML_PAGES = ["index.html", "faq.html", "about.html", "privacy.html", "404.html", *LONGT_TAIL]
 results = []
 
@@ -560,9 +560,9 @@ async def main():
         bucket_t = new_bucket()
         await attach_audit(page_t, bucket_t)
 
-        for hname, mode, cta in [("merge-pdf.html", "merge", "index.html?mode=merge#tool"),
-                                 ("split-pdf.html", "split", "index.html?mode=split#tool"),
-                                 ("compress-pdf.html", "compress", "index.html?mode=compress#tool")]:
+        for hname, mode, cta in [("merge-pdf.html", "merge", "/?mode=merge#tool"),
+                                 ("split-pdf.html", "split", "/?mode=split#tool"),
+                                 ("compress-pdf.html", "compress", "/?mode=compress#tool")]:
             await page_t.goto(BASE + hname, wait_until="load")
             await page_t.wait_for_timeout(180)
             href = await page_t.locator(".guide-cta .btn-primary").get_attribute("href")

@@ -316,8 +316,8 @@ async def main():
         lastmods = [el.text for el in root_xml.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}lastmod")]
         LONGT_TAIL = ["sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "docusign-alternative.html", "free-pdf-signer-no-upload.html",
                       "smallpdf-alternative.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]
-        LONGTAIL_CTA = {t: 'index.html#tool' for t in LONGT_TAIL[:5]}
-        LONGTAIL_CTA.update({"smallpdf-alternative.html": "index.html#tool", "merge-pdf.html": "index.html?mode=merge#tool", "split-pdf.html": "index.html?mode=split#tool", "compress-pdf.html": "index.html?mode=compress#tool"})
+        LONGTAIL_CTA = {t: '/#tool' for t in LONGT_TAIL[:5]}
+        LONGTAIL_CTA.update({"smallpdf-alternative.html": "/#tool", "merge-pdf.html": "/?mode=merge#tool", "split-pdf.html": "/?mode=split#tool", "compress-pdf.html": "/?mode=compress#tool"})
         check("sitemap lists 13 live URLs incl. 9 long-tail pages", len(locs) == 13 and all(u.startswith("https://signlane.runlocaltools.com/") for u in locs)
               and all(f"https://signlane.runlocaltools.com/{t}" in locs for t in LONGT_TAIL), str(locs))
         mod_urls = {"https://signlane.runlocaltools.com/" + t for t in ["", "sign-pdf.html", "fill-pdf-form.html", "redact-pdf.html", "smallpdf-alternative.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html"]}
